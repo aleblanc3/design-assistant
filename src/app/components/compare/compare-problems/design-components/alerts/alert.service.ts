@@ -12,9 +12,10 @@ import { AI_ALERT_TRANSLATION_MODEL } from '../../../../../common/ai-models.conf
 import { AlertIssue, isNoAlertIssue } from './alert.config';
 
 import { AlertIssuesReport, AlertIssueTranslationData } from '../../../../../common/data.model';
-import { ProblemPromptKey } from '../../../../../common/prompts/prompt.model';
+import { ProblemPromptKey, ToolsPromptKey } from '../../../../../common/prompts/prompt.model';
 
 import { ProblemPrompts } from '../../../../../common/prompts/problems.prompts';
+import { ToolsPrompts } from '../../../../../common/prompts/tools.prompts';
 import { coerceInteractiveResultLeadIns, getReportableAlerts } from './alert-reportable.utils';
 import fallbackSeverityJson from './severity-include-fallback.json';
 
@@ -266,10 +267,7 @@ export class AlertService {
       const expectedHeadingTag = this.cleanString(signal['expected_heading_tag']).toLowerCase();
       const headingTag = this.cleanString(signal['heading_tag']).toLowerCase();
       const hasValidSemanticHierarchy =
-        !!expectedHeadingTag &&
-        signal['heading_hierarchy_valid'] === true &&
-        this.cleanString(signal['heading_source']).toLowerCase() === 'semantic' &&
-        headingTag === expectedHeadingTag;
+        !!expectedHeadingTag && signal['heading_hierarchy_valid'] === true && this.cleanString(signal['heading_source']).toLowerCase() === 'semantic' && headingTag === expectedHeadingTag;
       if (!hasValidSemanticHierarchy) return true;
 
       suppressedAlertIndexes.push(alertIndex);

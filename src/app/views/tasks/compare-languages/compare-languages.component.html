@@ -54,7 +54,15 @@
                 <p-badge [severity]="numberProblems() === 0 ? 'success' : 'danger'" [value]="numberProblems()" />
               </div>
             </p-tab>
-
+            @if (!isProd) {
+              <p-tab value="4">
+                <div class="flex align-items-center gap-2">
+                  <span class="material-icons-outlined">link</span>
+                  <span class="text-red">{{ 'languages.links.tab' | translate }}</span>
+                  <p-badge [severity]="linkProblems() === 0 ? 'success' : 'danger'" [value]="linkProblems()" />
+                </div>
+              </p-tab>
+            }
             <p-tab value="5">
               <div class="flex align-items-center gap-2">
                 <span class="material-icons-outlined">auto_awesome</span>
@@ -86,7 +94,8 @@
             <p-tabpanel value="2"><ng-container *ngTemplateOutlet="hidden" /></p-tabpanel>
             <!-- Numbers comparison -->
             <p-tabpanel value="3"><ng-container *ngTemplateOutlet="numbers" /></p-tabpanel>
-
+            <!-- Links comparison -->
+            <p-tabpanel value="4"><ng-container *ngTemplateOutlet="links" /></p-tabpanel>
             <!-- AI summary comparison -->
             <p-tabpanel value="5"><ng-container *ngTemplateOutlet="ai" /></p-tabpanel>
             <!-- Rendered page comparison -->
@@ -193,6 +202,10 @@
 
 <ng-template #numbers>
   <aida-compare-numbers [is404]="is404()" [numberRows]="numberRows()" />
+</ng-template>
+
+<ng-template #links>
+  <aida-compare-links [is404]="is404()" [linkRows]="linkRows()" />
 </ng-template>
 
 <ng-template #ai>
