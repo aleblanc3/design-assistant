@@ -31,6 +31,8 @@ export interface CurrentPhase {
 //Project version
 export type DataVersion = 'live' | 'prototype' | 'baseline';
 
+export type Lang = 'en' | 'fr';
+
 //Templates
 export enum PageTemplate {
   Content = 'template.content',
@@ -152,7 +154,7 @@ export type TreeNodeTypes = string | number | boolean | string[] | PageTemplate 
 
 // New project tree data interface
 export interface TreeNodeData {
-  lang: 'en' | 'fr';
+  lang: Lang;
   path: {
     en: string;
     fr: string;
