@@ -45,13 +45,6 @@
                     <label [for]="'show_' + fragment.key" class="cursor-pointer font-semibold">{{ fragment.label | translate }}</label>
                   </div>
                 }
-                <!-- } @else if (isSkillsTab(tab)) {
-                @for (skill of tab.skills; track skill.enumKey) {
-                  <div class="flex flex-row align-content-center gap-2">
-                    <p-checkbox [binary]="true" [inputId]="'show_' + skill.enumKey" [ngModel]="isPromptVisible(skill.enumKey)" (ngModelChange)="togglePrompt(skill.enumKey)" />
-                    <label [for]="'show_' + skill.enumKey" class="cursor-pointer font-semibold">{{ skill.translationKey | translate }}</label>
-                  </div>
-                }-->
               } @else if (isExamplesTab(tab)) {
                 @for (exampleSet of tab.exampleSets; track exampleSet.key) {
                   <div class="flex flex-row align-items-center gap-2">
@@ -158,7 +151,7 @@
                 </div>
               }
               <!--Full prompts-->
-              @if (!isFragmentsTab(tab) && !isSkillsTab(tab) && !isExamplesTab(tab)) {
+              @else if (!isFragmentsTab(tab) && !isSkillsTab(tab) && !isExamplesTab(tab)) {
                 @for (prompt of tab.prompts; track prompt.enumKey) {
                   <!-- String editor -->
                   @if (isPromptString(prompt)) {

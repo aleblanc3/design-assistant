@@ -242,8 +242,8 @@ export class PromptEditorComponent {
     return typeof entry.promptText === 'string';
   }
 
-  protected isPromptSkill(entry: PromptEntry | undefined): entry is PromptEntry & { promptText: SkillPromptConfig } {
-    if (entry === undefined) return false;
+  protected isPromptSkill(entry: PromptEntry | null | undefined): entry is PromptEntry & { promptText: SkillPromptConfig } {
+    if (!entry) return false;
     return typeof entry.promptText === 'object' && entry.promptText !== null && 'groups' in entry.promptText && typeof entry.promptText.groups === 'object' && entry.promptText.groups !== null;
   }
 
