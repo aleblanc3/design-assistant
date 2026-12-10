@@ -8365,7 +8365,7 @@ var routes = [
       },
       {
         path: "referring-links",
-        loadComponent: () => import("./chunk-3GM6TTTC.js").then((m) => m.ReferringLinksComponent),
+        loadComponent: () => import("./chunk-6RZCBB2K.js").then((m) => m.ReferringLinksComponent),
         title: "refLinks._title"
       }
     ]
@@ -8408,7 +8408,7 @@ var routes = [
       },
       {
         path: "upload-report",
-        loadComponent: () => import("./chunk-SY5XBNZ5.js").then((m) => m.UploadReportComponent),
+        loadComponent: () => import("./chunk-DYCHR4I6.js").then((m) => m.UploadReportComponent),
         title: "dev.uploadReport._title"
       }
     ]
@@ -8461,4 +8461,4 @@ var appConfig = {
 
 // src/main.ts
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# sourceMappingURL=main-4EJ757TD.js.map
+//# sourceMappingURL=main-J7LWKI6A.js.map

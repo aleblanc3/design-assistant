@@ -376,6 +376,7 @@ function ReferringLinksComponent_Conditional_17_For_27_Conditional_10_Conditiona
   if (rf & 1) {
     const _r10 = \u0275\u0275getCurrentView();
     \u0275\u0275elementStart(0, "p-button", 33);
+    \u0275\u0275pipe(1, "translate");
     \u0275\u0275listener("onClick", function ReferringLinksComponent_Conditional_17_For_27_Conditional_10_Conditional_9_Template_p_button_onClick_0_listener() {
       const btn_r11 = \u0275\u0275restoreView(_r10);
       return \u0275\u0275resetView(btn_r11.action());
@@ -384,7 +385,7 @@ function ReferringLinksComponent_Conditional_17_For_27_Conditional_10_Conditiona
   }
   if (rf & 2) {
     const btn_r11 = ctx;
-    \u0275\u0275property("icon", btn_r11.icon)("label", btn_r11.text);
+    \u0275\u0275property("icon", btn_r11.icon)("label", \u0275\u0275pipeBind1(1, 2, btn_r11.text));
   }
 }
 function ReferringLinksComponent_Conditional_17_For_27_Conditional_10_Conditional_10_Template(rf, ctx) {
@@ -702,7 +703,7 @@ function ReferringLinksComponent_Conditional_17_For_27_Conditional_10_Template(r
     \u0275\u0275pipe(7, "translate");
     \u0275\u0275elementEnd()();
     \u0275\u0275elementStart(8, "div", 28);
-    \u0275\u0275conditionalCreate(9, ReferringLinksComponent_Conditional_17_For_27_Conditional_10_Conditional_9_Template, 1, 2, "p-button", 29);
+    \u0275\u0275conditionalCreate(9, ReferringLinksComponent_Conditional_17_For_27_Conditional_10_Conditional_9_Template, 2, 4, "p-button", 29);
     \u0275\u0275conditionalCreate(10, ReferringLinksComponent_Conditional_17_For_27_Conditional_10_Conditional_10_Template, 3, 7, "p-togglebutton", 30);
     \u0275\u0275elementEnd()();
     \u0275\u0275conditionalCreate(11, ReferringLinksComponent_Conditional_17_For_27_Conditional_10_Conditional_11_Template, 1, 0, "i", 31)(12, ReferringLinksComponent_Conditional_17_For_27_Conditional_10_Conditional_12_Template, 5, 2, "p-table", 32)(13, ReferringLinksComponent_Conditional_17_For_27_Conditional_10_Conditional_13_Template, 3, 3, "p-message", 9);
@@ -896,7 +897,7 @@ var ReferringLinksComponent = class _ReferringLinksComponent {
     /* istanbul ignore next */
     []
   ));
-  toggleOutTextProblems = signal(true, ...ngDevMode ? [{ debugName: "toggleOutTextProblems" }] : (
+  showOutTextProblems = signal(true, ...ngDevMode ? [{ debugName: "showOutTextProblems" }] : (
     /* istanbul ignore next */
     []
   ));
@@ -910,6 +911,23 @@ var ReferringLinksComponent = class _ReferringLinksComponent {
   ));
   outTextInitialRun = 0;
   outTextAiRun = 0;
+  /** Shows all rows or just rows with problems */
+  outTextRows = computed(() => {
+    const allRows = this.outTextReport();
+    if (!allRows || !this.showOutTextProblems())
+      return allRows;
+    console.log("FILTERING ROWS!!!");
+    return __spreadProps(__spreadValues({}, allRows), {
+      items: allRows.items.filter((row) => {
+        const v = row.verdict;
+        const badVerdict = typeof v === "object" && v !== null && (v.verdict === "mismatch" || v.verdict === "uncertain");
+        return (row.problem?.sharedWith?.length ?? 0) > 0 || !!row.problem?.multipleTexts || v === "pending" || v === "loading" || badVerdict;
+      })
+    });
+  }, ...ngDevMode ? [{ debugName: "outTextRows" }] : (
+    /* istanbul ignore next */
+    []
+  ));
   /** Raw data report signals */
   mainRefLinksReport = signal(null, ...ngDevMode ? [{ debugName: "mainRefLinksReport" }] : (
     /* istanbul ignore next */
@@ -954,7 +972,7 @@ var ReferringLinksComponent = class _ReferringLinksComponent {
     this.refTextReport.set(null);
     this.refEnFrReport.set(null);
     this.outTextReport.set(null);
-    this.toggleOutTextProblems.set(true);
+    this.showOutTextProblems.set(true);
     this.loadingOutTextReport.set(false);
     this.outEnFrReport.set(null);
     this.mainRefLinksReport.set(null);
@@ -1102,9 +1120,9 @@ var ReferringLinksComponent = class _ReferringLinksComponent {
     outText: {
       title: marker("refLinks.data.option.outLinks"),
       button: { text: marker("refLinks.data.button.genOutText"), action: () => this.generateOutTextReport(), icon: "pi pi-sparkles" },
-      toggle: this.toggleOutTextProblems,
+      toggle: this.showOutTextProblems,
       emptyMessage: marker("refLinks.noOutgoingLinks"),
-      data: this.outTextReport,
+      data: this.outTextRows,
       columns: [
         { header: marker("refLinks.th.linksTo"), field: "toPath", type: "text" },
         { header: marker("refLinks.th.linkText"), field: "texts", type: "list" },
@@ -1558,7 +1576,7 @@ var ReferringLinksComponent = class _ReferringLinksComponent {
                   </div>
                   <div class="flex gap-2">
                     @if (table.button; as btn) {
-                      <p-button [icon]="btn.icon" [label]="btn.text" (onClick)="btn.action()" styleClass="h-2.75rem" />
+                      <p-button [icon]="btn.icon" [label]="btn.text | translate" (onClick)="btn.action()" styleClass="h-2.75rem" />
                     }
                     @if (table.toggle) {
                       <p-togglebutton
@@ -1675,4 +1693,4 @@ var ReferringLinksComponent = class _ReferringLinksComponent {
 export {
   ReferringLinksComponent
 };
-//# sourceMappingURL=chunk-3GM6TTTC.js.map
+//# sourceMappingURL=chunk-6RZCBB2K.js.map

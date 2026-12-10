@@ -2801,8 +2801,8 @@ var UploadReportComponent = class _UploadReportComponent {
   formatSize(bytes) {
     const k = 1024;
     const dm = 1;
-    const sizes = this.translate.instant("fileSizeTypes");
-    const sizesWarning = this.translate.instant("fileSizeTypes.warning");
+    const sizes = this.translate.instant("common.fileSizeTypes");
+    const sizesWarning = this.translate.instant("common.fileSizeTypes.warning");
     if (!sizes || !Array.isArray(sizes)) {
       console.warn(sizesWarning);
       return `${bytes} B`;
@@ -2817,10 +2817,10 @@ var UploadReportComponent = class _UploadReportComponent {
   }
   getCSVContent(event) {
     this.loading = true;
-    const uploadError = this.translate.instant("page.upload.word.error.upload");
-    const docError = this.translate.instant("page.upload.word.error.doc");
-    const unknownError = this.translate.instant("page.upload.error.unknown");
-    const tryError = this.translate.instant("page.upload.word.error.try");
+    const uploadError = this.translate.instant("dev.uploadReport.error.upload");
+    const docError = this.translate.instant("dev.uploadReport.error.csv");
+    const unknownError = this.translate.instant("dev.uploadReport.error.unknown");
+    const tryError = this.translate.instant("dev.uploadReport.error.try");
     const file = event.files?.[0];
     if (!file) {
       this.error = uploadError;
@@ -2961,4 +2961,4 @@ var UploadReportComponent = class _UploadReportComponent {
 export {
   UploadReportComponent
 };
-//# sourceMappingURL=chunk-SY5XBNZ5.js.map
+//# sourceMappingURL=chunk-DYCHR4I6.js.map
