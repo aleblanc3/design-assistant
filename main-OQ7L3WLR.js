@@ -4145,7 +4145,7 @@ var _c10 = (a0, a1) => ({ path: a0, icon: "troubleshoot", text: a1, isOutlined: 
 var _c11 = (a0, a1) => ({ path: a0, icon: "lan", text: a1, isOutlined: true });
 var _c122 = (a0, a1) => ({ path: a0, icon: "checklist_rtl", text: a1 });
 var _c132 = (a0, a1) => ({ path: a0, icon: "source", text: a1, isOutlined: true });
-var _c142 = (a0, a1) => ({ path: a0, icon: "task", text: a1, isOutlined: true });
+var _c142 = (a0, a1) => ({ path: a0, icon: "task", text: a1, isOutlined: true, hideInProd: true });
 var _c15 = (a0, a1, a2) => ({ path: a0, icon: "drive_folder_upload", text: a1, isOutlined: true, onClick: a2 });
 var _c16 = (a0, a1, a2) => ({ path: a0, icon: "auto_fix_high", text: a1, isOutlined: true, onClick: a2 });
 var _c17 = (a0, a1, a2) => ({ path: a0, icon: "library_books", text: a1, isOutlined: true, onClick: a2 });
@@ -4590,7 +4590,7 @@ var SidebarComponent = class _SidebarComponent {
             <ng-container *ngTemplateOutlet="link; context: { path: AidaLinks.ProjectDiagram, icon: 'lan', text: ('iaDiagram._nav' | translate), isOutlined: true }" />
             <ng-container *ngTemplateOutlet="link; context: { path: AidaLinks.ProjectInventory, icon: 'checklist_rtl', text: ('inventory._nav' | translate) }" />
             <ng-container *ngTemplateOutlet="link; context: { path: AidaLinks.ProjectMetadata, icon: 'source', text: ('metadata._nav' | translate), isOutlined: true }" />
-            <ng-container *ngTemplateOutlet="link; context: { path: AidaLinks.ProjectTasks, icon: 'task', text: ('tasks._nav' | translate), isOutlined: true }" />
+            <ng-container *ngTemplateOutlet="link; context: { path: AidaLinks.ProjectTasks, icon: 'task', text: ('tasks._nav' | translate), isOutlined: true, hideInProd: true }" />
             <ng-container
               *ngTemplateOutlet="link; context: { path: AidaLinks.ProjectExport, icon: 'drive_folder_upload', text: ('exportPages._nav' | translate), isOutlined: true, onClick: exportPages }"
             />
@@ -8480,4 +8480,4 @@ var appConfig = {
 
 // src/main.ts
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# sourceMappingURL=main-4G5YXFRM.js.map
+//# sourceMappingURL=main-OQ7L3WLR.js.map
