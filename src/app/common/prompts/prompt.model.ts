@@ -31,6 +31,7 @@ function markForTranslation() {
   marker('aiPrompt.tools.keywords');
   marker('aiPrompt.tools.languages');
   marker('aiPrompt.tools.translateIssueDetails');
+  marker('aiPrompt.tools.linkText');
 
   marker('aiPrompt.skills.canadaCaStyle');
   marker('aiPrompt.skills.linkWriting');
@@ -182,6 +183,7 @@ export enum ToolsPromptKey {
   Keywords = 'aiPrompt.tools.keywords',
   Languages = 'aiPrompt.tools.languages',
   TranslateIssueDetails = 'aiPrompt.tools.translateIssueDetails',
+  LinkText = 'aiPrompt.tools.linkText',
 }
 
 //Reusable instruction skill fragments
