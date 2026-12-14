@@ -164,6 +164,11 @@ export interface TreeNodeData {
     en: string[];
     fr: string[];
   };
+  tasks?: {
+    id: string;
+    en: string;
+    fr: string;
+  }[];
   visits?: {
     en: number;
     fr: number;
