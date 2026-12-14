@@ -46,7 +46,9 @@ function markForTranslation() {
   marker('aiPrompt.problem.doormatIssues');
 
   marker('aiPrompt.craTerminology.shortForms.payrollDeductions');
+  marker('aiPrompt.craTerminology.shortForms.partner');
   marker('aiPrompt.craTerminology.shortForms.royalAssent');
+  marker('aiPrompt.craTerminology.terms.commonLawPartner');
   marker('aiPrompt.craTerminology.terms.payrollDeductions');
   marker('aiPrompt.craTerminology.terms.royalAssent');
 }

@@ -1,5 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 
+import { TranslateService } from '@ngx-translate/core';
+
+import { firstValueFrom } from 'rxjs';
+
 import { OpenRouterService } from '../../../../../services/ai/openrouter.service';
 import { HtmlNormalizationService } from '../../../../../services/html-normalization.service';
 import { DoormatAnalysisService } from './doormat-analysis.service';
@@ -8,11 +12,13 @@ import { DoormatTemplateNormalizerService } from './doormat-template-normalizer.
 import { MISSING_DOORMAT_DESCRIPTION_PLACEHOLDER_ATTRIBUTE, MISSING_FEATURE_DESCRIPTION_PLACEHOLDER_VALUE } from '../../../../../common/doormat-placeholder.config';
 import { DoormatSummary } from './doormat.config';
 
-import { DoormatIssueData, SourceVersion } from '../../../../../common/data.model';
+import { DoormatIssueData, Lang, SourceVersion } from '../../../../../common/data.model';
 import { ChatMessage, PagePromptKey } from '../../../../../common/prompts/prompt.model';
 
 import { DoormatRewriteExamples } from '../../../../../common/prompts/doormat-rewrite.examples';
 import { PagePrompts } from '../../../../../common/prompts/page.prompts';
+import { CraTerminologyEntries, CraTerminologyInstructions } from '../../../../../common/prompts/cra-terminology.prompt';
+import { findCraTerminologyViolations, getMatchedCraTerminology, resolveCraTerminologyEntries } from '../../../../../common/prompts/prompt.util';
 import { selectDoormatExamples } from './doormat-example-selector';
 import { cleanAllDoormatTrailingPunctuation, cleanDoormatElementTrailingPunctuation } from './doormat-punctuation';
 
@@ -47,6 +53,7 @@ export class DoormatRewriteOrchestratorService {
   private readonly htmlNormalization = inject(HtmlNormalizationService);
   private readonly openRouter = inject(OpenRouterService);
   private readonly templateNormalizer = inject(DoormatTemplateNormalizerService);
+  private readonly translate = inject(TranslateService);
 
   async generateRecommendations(params: {
     html: string;
@@ -99,7 +106,17 @@ export class DoormatRewriteOrchestratorService {
       summaries,
     );
     const requiredIndexes = this.getRequiredChangeIndexes(modelIssues, summaries);
-    const prompt = PagePrompts[PagePromptKey.Doormats].task;
+    await this.ensureTerminologyTranslationsLoaded(context.language);
+    const terminologyEntries = resolveCraTerminologyEntries(context.language, (key) => String(this.translate.instant(key, undefined, context.language)));
+    const affectedSourceText = summaries
+      .filter((summary) => affectedIndexes.has(summary.index))
+      .map((summary) => `${summary.linkText} ${summary.description}`)
+      .join(' ');
+    const protectedTerminology = getMatchedCraTerminology(affectedSourceText, terminologyEntries);
+    const terminologyInstruction = protectedTerminology.length
+      ? CraTerminologyInstructions.preserveAtomic.replace('{{terms}}', protectedTerminology.map((entry) => `"${entry.term}"`).join(', '))
+      : '';
+    const prompt = [PagePrompts[PagePromptKey.Doormats].task, terminologyInstruction].filter(Boolean).join('\n\n');
     const examples =
       params.includeExamples === false
         ? []
@@ -120,7 +137,8 @@ export class DoormatRewriteOrchestratorService {
     patchedHtml = this.applyFeatureRewriteToPage(patchedHtml, response.html, featureTargets);
     patchedHtml = this.preserveUnauthorizedLinkText(patchedHtml, summaries, linkTextAllowedIndexes);
 
-    let unchangedRequired = this.getUnchangedIndexes(htmlForRewrite, patchedHtml, requiredIndexes, summaries);
+    let terminologyViolationIndexes = this.getTerminologyViolationIndexes(htmlForRewrite, patchedHtml, affectedIndexes, summaries, terminologyEntries);
+    let unchangedRequired = new Set([...this.getUnchangedIndexes(htmlForRewrite, patchedHtml, requiredIndexes, summaries), ...terminologyViolationIndexes]);
     let model = response.model;
     if (unchangedRequired.size) {
       const repairIssues = this.limitIssuesToIndexes(modelIssues, unchangedRequired, summaries);
@@ -142,12 +160,14 @@ export class DoormatRewriteOrchestratorService {
         patchedHtml = this.applyRewriteToPage(patchedHtml, repair.html, summaries, unchangedRequired);
         patchedHtml = this.preserveUnauthorizedLinkText(patchedHtml, summaries, linkTextAllowedIndexes);
         model = repair.model;
-        unchangedRequired = this.getUnchangedIndexes(htmlForRewrite, patchedHtml, unchangedRequired, summaries);
+        terminologyViolationIndexes = this.getTerminologyViolationIndexes(htmlForRewrite, patchedHtml, unchangedRequired, summaries, terminologyEntries);
+        unchangedRequired = new Set([...this.getUnchangedIndexes(htmlForRewrite, patchedHtml, unchangedRequired, summaries), ...terminologyViolationIndexes]);
       }
     }
 
     patchedHtml = this.cleanSelectedDescriptionPunctuation(patchedHtml, summaries, punctuationIndexes);
     patchedHtml = this.cleanAllPunctuation(patchedHtml);
+    patchedHtml = this.restoreFrozenDoormats(patchedHtml, htmlForRewrite, summaries, terminologyViolationIndexes);
     patchedHtml = this.restoreFrozenDoormats(patchedHtml, sourceHtml, context.summaries, brokenIndexes);
 
     return {
@@ -494,6 +514,37 @@ export class DoormatRewriteOrchestratorService {
         return !!previous && !!next && previous.linkText === next.linkText && previous.description === next.description;
       }),
     );
+  }
+
+  private getTerminologyViolationIndexes(
+    beforeHtml: string,
+    afterHtml: string,
+    indexes: Set<number>,
+    summaries: DoormatSummary[],
+    terminologyEntries: ReturnType<typeof resolveCraTerminologyEntries>,
+  ): Set<number> {
+    const before = this.getSnapshots(beforeHtml, summaries);
+    const after = this.getSnapshots(afterHtml, summaries);
+    return new Set(
+      Array.from(indexes).filter((index) => {
+        const previous = before.get(index);
+        const next = after.get(index);
+        if (!previous || !next) return false;
+        const source = `${previous.linkText} ${previous.description}`;
+        const output = `${next.linkText} ${next.description}`;
+        return findCraTerminologyViolations(source, output, terminologyEntries).length > 0;
+      }),
+    );
+  }
+
+  private async ensureTerminologyTranslationsLoaded(language: Lang): Promise<void> {
+    const probeKey = CraTerminologyEntries.find((entry) => entry.language === language)?.termKey;
+    if (!probeKey) return;
+
+    const translations = this.translate.getTranslations(language) as Record<string, unknown> | undefined;
+    if (translations && Object.prototype.hasOwnProperty.call(translations, probeKey)) return;
+
+    await firstValueFrom(this.translate.reloadLang(language));
   }
 
   private getSnapshots(html: string, summaries: DoormatSummary[]): Map<number, { linkText: string; description: string }> {
