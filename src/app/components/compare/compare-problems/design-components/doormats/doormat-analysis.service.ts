@@ -667,6 +667,8 @@ export class DoormatAnalysisService {
           elements: [],
         };
         destinationContext = (await this.getDestinationContext(summary.href, pageUrl, sourceVersion)) ?? destinationContext;
+        const analysisLinkText = this.removeDoormatLabels(summary.linkText, summary.labels);
+        const analysisDescription = this.removeDoormatLabels(summary.description, summary.labels);
         return {
           doormatIndex: summary.index,
           sectionIndex: summary.sectionIndex,
@@ -674,11 +676,11 @@ export class DoormatAnalysisService {
           sectionItemIndex: summary.sectionItemIndex,
           sectionDoormatCount: summary.sectionDoormatCount,
           linkText: summary.linkText,
-          analysisLinkText: this.removeDoormatLabels(summary.linkText, summary.labels),
+          ...(analysisLinkText !== summary.linkText ? { analysisLinkText } : {}),
           href: summary.href,
           labels: summary.labels,
           description: summary.description,
-          analysisDescription: this.removeDoormatLabels(summary.description, summary.labels),
+          ...(analysisDescription !== summary.description ? { analysisDescription } : {}),
           linkTextCharacterCount: summary.linkTextCharacterCount,
           descriptionCharacterCount: summary.descriptionCharacterCount,
           headingLevel: summary.headingLevel,
