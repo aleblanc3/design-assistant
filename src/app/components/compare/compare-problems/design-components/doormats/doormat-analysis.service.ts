@@ -23,6 +23,7 @@ import { DoormatIssuesReport, DoormatIssueTranslationData, SourceVersion } from 
 import { ChatMessage, ProblemPromptKey } from '../../../../../common/prompts/prompt.model';
 
 import { ProblemPrompts } from '../../../../../common/prompts/problems.prompts';
+import { environment } from '../../../../../../environments/environment';
 
 interface DoormatTaxonomyCategory {
   id?: unknown;
@@ -261,7 +262,6 @@ export class DoormatAnalysisService {
       await this.persistProject();
       return this.cloneFindings(fallbackReport.issues);
     }
-    responseText = await this.repairDescriptionRepeatDecisions(responseText, localAnalysis, preferredModel);
     const destinationAssessmentFindings = this.buildDestinationAssessmentFindings(responseText, localAnalysis, payload);
     const contentGapIndexes = new Set(
       destinationAssessmentFindings
@@ -312,7 +312,21 @@ export class DoormatAnalysisService {
       const sectionSummaries = analysis.summaries.filter((summary) => summary.sectionIndex === sectionIndex);
       const sectionAnalysis: DoormatAnalysis = { ...analysis, summaries: sectionSummaries, findings: [] };
       const sectionPayload = this.buildSectionAnalysisPayload(fullPayload, sectionIndex, taxonomy);
+      this.debugLog('Doormat analysis request size', {
+        sectionIndex,
+        repairAttempt: 0,
+        systemPromptCharacters: systemPrompt.length,
+        payloadCharacters: JSON.stringify(sectionPayload).length,
+      });
       let response = await this.openRouter.sendMessages(this.buildMessages(systemPrompt, JSON.stringify(sectionPayload)), preferredModel, 0);
+      this.debugLog('Doormat analysis model response', {
+        sectionIndex,
+        repairAttempt: 0,
+        model: response.model ?? preferredModel ?? 'unknown',
+        promptTokens: response.usage?.prompt_tokens,
+        completionTokens: response.usage?.completion_tokens,
+        finishReason: response.choices?.[0]?.finish_reason,
+      });
       let responseText = await this.prepareSectionResponse(response.choices?.[0]?.message?.content ?? '', sectionIndex, sectionSummaries, taxonomy, response.model ?? preferredModel);
       let validation = this.validateModelResponse(responseText, sectionAnalysis, taxonomy, sectionPayload);
 
@@ -339,7 +353,21 @@ export class DoormatAnalysisService {
           original_input: sectionPayload,
           previous_response: responseText.slice(0, 60000),
         };
+        this.debugLog('Doormat analysis request size', {
+          sectionIndex,
+          repairAttempt,
+          systemPromptCharacters: systemPrompt.length,
+          payloadCharacters: JSON.stringify(repairRequest).length,
+        });
         response = await this.openRouter.sendMessages(this.buildMessages(systemPrompt, JSON.stringify(repairRequest)), preferredModel, 0);
+        this.debugLog('Doormat analysis model response', {
+          sectionIndex,
+          repairAttempt,
+          model: response.model ?? preferredModel ?? 'unknown',
+          promptTokens: response.usage?.prompt_tokens,
+          completionTokens: response.usage?.completion_tokens,
+          finishReason: response.choices?.[0]?.finish_reason,
+        });
         responseText = await this.prepareSectionResponse(response.choices?.[0]?.message?.content ?? '', sectionIndex, sectionSummaries, taxonomy, response.model ?? preferredModel);
         validation = this.validateModelResponse(responseText, sectionAnalysis, taxonomy, sectionPayload);
       }
@@ -380,6 +408,10 @@ export class DoormatAnalysisService {
     prepared = this.normalizeSectionIssueIndexes(prepared, sectionIndex);
     prepared = await this.repairIncompleteIssueFields(prepared, summaries, taxonomy, preferredModel);
     return this.normalizeContentGapDerivedFields(prepared);
+  }
+
+  private debugLog(message: string, details: Record<string, unknown>): void {
+    if (!environment.production) console.debug(message, details);
   }
 
   private normalizeContentGapDerivedFields(responseText: string): string {
@@ -2016,139 +2048,6 @@ export class DoormatAnalysisService {
   private hasUsableIssueText(value: unknown): boolean {
     const text = this.cleanString(value);
     return !!text && !/^(?:[-\u2013\u2014]+|n\/?a|not applicable|null|undefined)$/i.test(text);
-  }
-
-  private async repairDescriptionRepeatDecisions(responseText: string, analysis: DoormatAnalysis, preferredModel?: string): Promise<string> {
-    const root = this.asRecord(this.parseJson(responseText));
-    if (!root) return responseText;
-    const doormatsByIndex = new Map<number, Record<string, unknown>>();
-    for (const rawDoormat of this.asArray(root['doormats'])) {
-      const doormat = this.asRecord(rawDoormat);
-      const index = this.toPositiveInteger(doormat?.['doormat_index']);
-      if (doormat && index) doormatsByIndex.set(index, doormat);
-    }
-    const candidates = analysis.summaries.flatMap((summary) => {
-      const doormat = doormatsByIndex.get(summary.index);
-      if (!doormat) return [];
-      const existingIssue = this.asArray(doormat['issues']).some((rawIssue) => this.cleanString(this.asRecord(rawIssue)?.['issue_category']) === 'description-repeats-link-text');
-      const decision = this.asArray(doormat['issue_decisions'])
-        .map((rawDecision) => this.asRecord(rawDecision))
-        .find((item) => this.cleanString(item?.['issue_id']) === 'description-repeats-link-text');
-      if (existingIssue || this.cleanString(decision?.['decision']) === 'applies') return [];
-      const overlap = this.getDescriptionRepeatCandidate(summary);
-      return overlap ? [{ summary, doormat, decision, overlap }] : [];
-    });
-    if (!candidates.length) return responseText;
-
-    try {
-      const response = await this.openRouter.sendMessages(
-        [
-          {
-            role: 'system',
-            content: [
-              'You repair only topic doormat description-repetition decisions. Return JSON only.',
-              'Do not re-analyze unrelated doormats or issues.',
-              'Confirm applies only when the description substantially restates the link text and adds little distinct decision-making information.',
-              'If applies, include a complete description-repeats-link-text issue with description, evidence, recommendation, and severity.',
-            ].join('\n'),
-          },
-          {
-            role: 'user',
-            content: JSON.stringify({
-              requiredShape: '{ "repairs": [{ "doormat_index": number, "decision": "applies|does_not_apply|not_applicable", "reason": string, "issue": object }] }',
-              candidates: candidates.map((candidate) => ({
-                doormat_index: candidate.summary.index,
-                link_text: candidate.summary.linkText,
-                description: candidate.summary.description,
-                current_decision: this.cleanString(candidate.decision?.['decision']) || 'missing',
-                current_reason: this.cleanString(candidate.decision?.['reason']),
-                overlap_tokens: candidate.overlap.tokens,
-                local_guardrail_reason: candidate.overlap.reason,
-              })),
-            }),
-          },
-        ],
-        preferredModel,
-        0,
-      );
-      const repairRoot = this.asRecord(this.parseJson(response.choices?.[0]?.message?.content ?? ''));
-      for (const rawRepair of this.asArray(repairRoot?.['repairs'])) {
-        const repair = this.asRecord(rawRepair);
-        const index = this.toPositiveInteger(repair?.['doormat_index']);
-        const candidate = candidates.find((item) => item.summary.index === index);
-        const decisionValue = this.cleanString(repair?.['decision']);
-        if (!candidate || !new Set(['applies', 'does_not_apply', 'not_applicable']).has(decisionValue)) continue;
-        this.upsertIssueDecision(candidate.doormat, {
-          issue_id: 'description-repeats-link-text',
-          decision: decisionValue,
-          reason: this.cleanString(repair?.['reason']),
-        });
-        if (decisionValue !== 'applies') continue;
-        const issue = this.asRecord(repair?.['issue']);
-        if (!issue) continue;
-        issue['issue_category'] = 'description-repeats-link-text';
-        if (!this.cleanString(issue['description']) || !this.hasUsableIssueText(issue['evidence']) || !this.hasUsableIssueText(issue['recommendation']) || !this.normalizeSeverity(issue['severity']))
-          continue;
-        const issues = this.asArray(candidate.doormat['issues']);
-        issues.push(issue);
-        candidate.doormat['issues'] = issues;
-      }
-    } catch (error) {
-      console.warn('[Doormat analysis] Targeted repetition-decision repair failed.', error);
-    }
-    return JSON.stringify(root);
-  }
-
-  private upsertIssueDecision(doormat: Record<string, unknown>, decision: Record<string, unknown>): void {
-    const decisions = this.asArray(doormat['issue_decisions']);
-    const index = decisions.findIndex((rawDecision) => this.cleanString(this.asRecord(rawDecision)?.['issue_id']) === this.cleanString(decision['issue_id']));
-    if (index >= 0) decisions[index] = decision;
-    else decisions.push(decision);
-    doormat['issue_decisions'] = decisions;
-  }
-
-  private getDescriptionRepeatCandidate(summary: DoormatSummary): { reason: string; tokens: string[] } | null {
-    const linkTokens = this.getDescriptionRepeatTokens(summary.linkText);
-    const descriptionTokens = this.getDescriptionRepeatTokens(summary.description);
-    if (linkTokens.length < 2 || descriptionTokens.length < 2) return null;
-    const linkSet = new Set(linkTokens);
-    const overlap = descriptionTokens.filter((token) => linkSet.has(token));
-    const distinct = descriptionTokens.filter((token) => !linkSet.has(token));
-    if (overlap.length >= 2 && overlap.length / descriptionTokens.length >= 0.67 && overlap.length / linkTokens.length >= 0.4 && distinct.length <= 1) {
-      return { reason: 'The description has high token overlap with the link text and adds little distinct information.', tokens: overlap };
-    }
-    return null;
-  }
-
-  private getDescriptionRepeatTokens(value: string): string[] {
-    const extraStopWords = new Set([
-      'find',
-      'learn',
-      'information',
-      'info',
-      'about',
-      'how',
-      'what',
-      'when',
-      'where',
-      'why',
-      'savoir',
-      'renseignement',
-      'renseignements',
-      'informations',
-      'comment',
-      'quand',
-      'quoi',
-      'ou',
-      'pourquoi',
-    ]);
-    return [
-      ...new Set(
-        this.normalizeDestinationText(value)
-          .split(/\s+/)
-          .filter((token) => token.length > 2 && !this.destinationStopWords.has(token) && !extraStopWords.has(token)),
-      ),
-    ];
   }
 
   private normalizeIssueCategoryKey(value: unknown): string {
