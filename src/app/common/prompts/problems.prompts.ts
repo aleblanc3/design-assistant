@@ -355,7 +355,7 @@ Use this skill for issue analysis of topic doormat sets.
   destination title or heading.
 - Do not report \`broken-link\`, \`redirected-link\`, \`link-name-too-long\`, \`description-too-long\`,
   \`link-name-trailing-punctuation\`, \`description-trailing-punctuation\`,
-  \`description-uses-first-or-second-person\`, \`duplicate-link-in-most-requested\`,
+  \`description-uses-first-or-second-person\`, \`unintroduced-acronym\`, \`duplicate-link-in-most-requested\`,
   \`missing-needed-doormat\`, \`unnecessary-doormat\`, or
   \`repeated-description-opening\`, or \`too-many-doormats-in-section\`; AIDA calculates and reports those issues
   deterministically from the extracted doormat text, Most requested links,

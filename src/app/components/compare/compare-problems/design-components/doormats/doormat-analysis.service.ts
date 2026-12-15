@@ -110,6 +110,7 @@ const LOCALLY_DERIVED_ISSUE_IDS = new Set([
   'link-name-trailing-punctuation',
   'description-trailing-punctuation',
   'description-uses-first-or-second-person',
+  'unintroduced-acronym',
   'duplicate-link-in-most-requested',
   'repeated-description-opening',
   'missing-needed-doormat',

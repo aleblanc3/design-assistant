@@ -13,7 +13,7 @@
   "analysis_sequence": [
     {
       "pass": "deterministic_structural_checks",
-      "instruction": "Run these checks first. Do not return the response until every model-owned deterministic structural check has been evaluated for every doormat and every complete doormat section. Do not report broken-link, redirected-link, link-name-too-long, description-too-long, link-name-trailing-punctuation, description-trailing-punctuation, description-uses-first-or-second-person, duplicate-link-in-most-requested, missing-needed-doormat, unnecessary-doormat, or too-many-doormats-in-section; AIDA calculates and reports those issues deterministically from the extracted doormat text, destination HTTP status or verified redirect, Most requested links, IA child-page relationships, page-view data, section counts, and character counts.",
+      "instruction": "Run these checks first. Do not return the response until every model-owned deterministic structural check has been evaluated for every doormat and every complete doormat section. Do not report broken-link, redirected-link, link-name-too-long, description-too-long, link-name-trailing-punctuation, description-trailing-punctuation, description-uses-first-or-second-person, unintroduced-acronym, duplicate-link-in-most-requested, missing-needed-doormat, unnecessary-doormat, or too-many-doormats-in-section; AIDA calculates and reports those issues deterministically from the extracted doormat text, destination HTTP status or verified redirect, Most requested links, IA child-page relationships, page-view data, section counts, and character counts.",
       "issue_ids": [
         "broken-link",
         "redirected-link",
@@ -539,6 +539,16 @@
       "recommendation": "Rewrite the description without first or second person.",
       "local_deterministic": true,
       "reporting": "AIDA reports this issue locally from the extracted description text. The model should not return this issue."
+    },
+    {
+      "id": "unintroduced-acronym",
+      "group": "Description wording",
+      "label": "Unfamiliar acronym is not introduced",
+      "severity": "Medium",
+      "condition": "The link or description uses an acronym that is not nationally well known before the full term and acronym have been introduced earlier in the main page content. A doormat link may introduce an acronym for its own description.",
+      "recommendation": "Introduce the verified full term and acronym before this use, or use the verified full term here.",
+      "local_deterministic": true,
+      "reporting": "AIDA reports this issue locally in document order. The model should not return this issue."
     },
     {
       "id": "description-contains-link",
