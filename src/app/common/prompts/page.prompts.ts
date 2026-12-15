@@ -207,15 +207,15 @@ follow the loaded resource.
     },
     {
       "id": "description-intent",
-      "text": "Choose description wording based on destination intent. Use direct task phrasing when the destination is where users can complete, start, or continue the task, such as open an account, apply for a benefit, file a return, make a payment, or update information. Use learning or explanatory phrasing when the destination explains how something works, who it applies to, what rules or requirements apply, what users need, or when something happens. In those cases, how/who/what/when phrasing, Learn about, or Find out can be appropriate. Do not rewrite a guidance destination such as how to open an account as the task open an account unless the destination actually lets users open the account or clearly starts that transaction. Do not add how to to a direct task link when the destination is primarily transactional. Avoid unnecessary repetition of the link text inside the description when using how/who/what/when phrasing; prefer the acronym or the specific concept after the link has already named the full product, service, program, or plan."
+      "text": "Choose description wording based on destination intent. Use direct task phrasing when the destination is where users can complete, start, or continue the task, such as open an account, apply for a benefit, file a return, make a payment, or update information. When the destination explains how something works, who it applies to, what rules or requirements apply, what users need, or when something happens, begin directly with useful how/who/what/when framing or concise keywords and keyword phrases. Do not add an introductory phrase such as Learn about or Find out. Do not rewrite a guidance destination such as how to open an account as the task open an account unless the destination actually lets users open the account or clearly starts that transaction. Do not add how to to a direct task link when the destination is primarily transactional. Avoid unnecessary repetition of the link text inside the description when using how/who/what/when phrasing; prefer the acronym or the specific concept after the link has already named the full product, service, program, or plan."
     },
     {
       "id": "action-grammar",
-      "text": "When a link or a description expresses an action, use the infinitive for link text and the imperative for descriptions, especially in French. Apply this as a grammatical preference only when it fits the destination intent and the applicable content and styling guidance."
+      "text": "When an action phrase is the clearest form, use the infinitive for link text and the imperative for descriptions, especially in French. Do not add a verb or convert concise keywords, keyword phrases, or explanatory framing into an action phrase solely to apply this grammar pattern. Apply this as a grammatical preference only when it fits the destination intent and the applicable content and styling guidance."
     },
     {
       "id": "preserve-explanatory-framing",
-      "text": "Preserve useful explanatory framing. If the current description uses how, who, what, when, Learn about, or Find out to signal a guidance page, keep that framing unless a selected issue requires changing it. Do not convert explanatory wording into direct task wording just to make it shorter or more active."
+      "text": "Preserve useful explanatory framing. If the current description uses how, who, what, when, or concise keywords and keyword phrases to signal a guidance page, keep that framing unless a selected issue requires changing it. Remove unnecessary introductory filler rather than preserving it as part of the framing. Do not convert explanatory wording into direct task wording just to make it shorter or more active."
     },
     {
       "id": "preserve-human-framing",
@@ -227,7 +227,7 @@ follow the loaded resource.
     },
     {
       "id": "description-style",
-      "text": "Description style is secondary to destination intent. Use the description form that best helps users predict the destination: an idiomatic short phrase, a task phrase, a how/who/what/when framing, Learn about, Find out, or a comma-separated keyword list. Prefer natural, readable phrasing over compressed noun lists. Use keyword lists only when the destination contains several distinct concepts that are easier to scan as parallel terms, or when the existing description is already list-like and only needs cleanup. Do not rewrite a whole section into one description style just to make descriptions look consistent. Keep descriptions compatible in length, tone, and specificity across the section without forcing every description into the same grammatical shape."
+      "text": "Description style is secondary to destination intent. Prefer concise keywords or keyword phrases separated by commas when they clearly describe what users can find or do on the destination page. Use a short task phrase or direct how/who/what/when framing when a keyword list would be less clear, less natural, or would obscure the destination intent. Do not turn keywords or explanatory framing into a full sentence merely for grammatical consistency. Do not rewrite a whole section into one description style just to make descriptions look consistent. Keep descriptions compatible in length, tone, and specificity across the section without forcing every description into the same grammatical shape."
     },
     {
       "id": "optional-final-list-connector",
@@ -235,7 +235,7 @@ follow the loaded resource.
     },
     {
       "id": "description-quality",
-      "text": "Do not merely restate the link text, reuse identical or near-identical descriptions, use promotional language, or start with filler such as Includes, Information on, Learn more about, or Find information about. Descriptions must be plain text only: no links, bold text, bullets, or markup."
+      "text": "Do not merely restate the link text, reuse identical or near-identical descriptions, use promotional language, or start with introductory filler such as Includes, Information on, Guidance on, Learn more about, Learn about, Find out, or Find information about, or equivalent French wording such as Comprend, Renseignements sur, Conseils sur, En savoir plus sur, Apprenez-en davantage sur, Apprenez comment, Découvrez comment, or Comprenez. When possible, begin directly with the useful content, such as How, Who, What, When, Comment, Qui, Quoi, Quand, or concise keywords and keyword phrases. Descriptions must be plain text only: no links, bold text, bullets, or markup."
     },
     {
       "id": "existing-description",
