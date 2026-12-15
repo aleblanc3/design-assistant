@@ -184,6 +184,21 @@ Use this skill for issue analysis of topic doormat sets.
   decisions before writing the \`issues\` array. If a decision is \`applies\`, add
   the corresponding issue to \`issues\` unless another instruction says AIDA
   owns or derives that issue.
+- For each \`description-repeats-link-text\` decision on a non-empty description,
+  also return \`link_meaning\`, \`description_meaning\`,
+  \`description_added_information\`, and \`adds_distinct_information\`. Judge
+  meaning, not word overlap. Apply an information-loss test: list only concrete
+  information users would lose if the description were removed that is not
+  already communicated or clearly implied by the link name. Synonyms,
+  grammatical expansion, and already-implied concepts are not added information.
+  If \`adds_distinct_information\` is false, the added-information array must be
+  empty and the decision must be \`applies\`. If true, the array must contain at
+  least one concrete item and the decision must be \`does_not_apply\`. Do not use
+  generic items such as clarity, detail, context, or more information. For the
+  link "What's new and updated for payroll", "Recent developments and
+  announcements" adds no distinct information, while "Legislative changes, CRA
+  administrative policies, consultations and upcoming webinars" adds concrete
+  scope. For an empty description, use \`not_applicable\`.
 - Treat caller-provided H2 section metadata as authoritative for section-local
   doormat numbering and the 9-doormat limit
 - AIDA applies the 9-doormat limit per H2 section locally. Do not assess or return \`too-many-doormats-in-section\` from the model
@@ -687,6 +702,25 @@ taxonomy or schema.`,
                 },
                 "reason": {
                   "type": "string"
+                },
+                "link_meaning": {
+                  "type": "string",
+                  "description": "Required for description-repeats-link-text when the description is non-empty. Summarize the meaning of the link name."
+                },
+                "description_meaning": {
+                  "type": "string",
+                  "description": "Required for description-repeats-link-text when the description is non-empty. Summarize the meaning of the description."
+                },
+                "description_added_information": {
+                  "type": "array",
+                  "description": "Required for description-repeats-link-text. Concrete information not already communicated or clearly implied by the link name.",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "adds_distinct_information": {
+                  "type": "boolean",
+                  "description": "Required for description-repeats-link-text. True only when description_added_information contains concrete added meaning."
                 }
               }
             }

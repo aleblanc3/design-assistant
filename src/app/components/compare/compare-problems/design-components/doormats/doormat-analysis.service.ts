@@ -329,6 +329,7 @@ export class DoormatAnalysisService {
           requirements: [
             'Include every expected doormat in this section exactly once, even when it has no issues.',
             'Include every required issue decision for every doormat.',
+            'For description-repeats-link-text, include and repair link_meaning, description_meaning, description_added_information, and adds_distinct_information so they agree with the decision and issues array.',
             'Use only issue category IDs from the supplied taxonomy.',
             'Use the authoritative section index for every section issue.',
             'When a destination context contains intro elements, include the best representative intro element in important_element_ids.',
@@ -596,6 +597,8 @@ export class DoormatAnalysisService {
       ],
       empty_issue_arrays: 'Use [] for section_issues and doormat issues when no model-owned issues apply.',
       required_issue_decision_ids: this.getRequiredDecisionIds(taxonomy),
+      description_repetition_decision:
+        'For description-repeats-link-text on a non-empty description, require link_meaning, description_meaning, description_added_information, and adds_distinct_information. False requires an empty added-information array and decision applies; true requires concrete added information and decision does_not_apply. Empty descriptions use not_applicable.',
       destination_content_assessment:
         'When intro elements are supplied, important_element_ids must include the best representative intro candidate. For every important element that is not covered, return exactly one gap_relevance_checks item. missing_important_element_ids must contain exactly the element IDs whose check passes every required content-gap gate.',
     };
@@ -1647,6 +1650,7 @@ export class DoormatAnalysisService {
       'conflicting-core-concept',
       'unavailable',
     ]);
+    const genericAddedInformation = new Set(['clarity', 'detail', 'details', 'context', 'information', 'more information', 'additional information']);
     const expectedIndexes = new Set(analysis.summaries.map((summary) => summary.index));
     const payloadDoormatsByIndex = new Map<number, Record<string, unknown>>();
     for (const rawPayloadDoormat of this.asArray(payload['doormats'])) {
@@ -1772,6 +1776,7 @@ export class DoormatAnalysisService {
 
       const decisions = this.asArray(doormat['issue_decisions']);
       const decisionIds = new Set<string>();
+      let repetitionDecision = '';
       for (const rawDecision of decisions) {
         const decision = this.asRecord(rawDecision);
         if (!decision) {
@@ -1782,8 +1787,39 @@ export class DoormatAnalysisService {
         if (!allowedDecisionIds.has(issueId)) errors.push(`Doormat ${doormatIndex} contains an unknown issue decision: ${issueId || '(empty)'}.`);
         if (decisionIds.has(issueId)) errors.push(`Doormat ${doormatIndex} contains duplicate ${issueId} issue decisions.`);
         decisionIds.add(issueId);
-        if (!new Set(['applies', 'does_not_apply', 'not_applicable']).has(this.cleanString(decision['decision']))) errors.push(`Doormat ${doormatIndex} has an invalid ${issueId} decision value.`);
+        const decisionValue = this.cleanString(decision['decision']);
+        if (!new Set(['applies', 'does_not_apply', 'not_applicable']).has(decisionValue)) errors.push(`Doormat ${doormatIndex} has an invalid ${issueId} decision value.`);
         if (!this.cleanString(decision['reason'])) errors.push(`Doormat ${doormatIndex} has no reason for the ${issueId} decision.`);
+        if (issueId === 'description-repeats-link-text') {
+          repetitionDecision = decisionValue;
+          if (!expectedSummary?.description.trim()) {
+            if (decisionValue !== 'not_applicable') errors.push(`Doormat ${doormatIndex} must use not_applicable for description-repeats-link-text when its description is empty.`);
+            continue;
+          }
+          if (!this.cleanString(decision['link_meaning'])) errors.push(`Doormat ${doormatIndex} description-repeats-link-text is missing link_meaning.`);
+          if (!this.cleanString(decision['description_meaning'])) errors.push(`Doormat ${doormatIndex} description-repeats-link-text is missing description_meaning.`);
+          if (!Array.isArray(decision['description_added_information'])) {
+            errors.push(`Doormat ${doormatIndex} description-repeats-link-text is missing description_added_information.`);
+          }
+          if (typeof decision['adds_distinct_information'] !== 'boolean') {
+            errors.push(`Doormat ${doormatIndex} description-repeats-link-text is missing adds_distinct_information.`);
+          }
+          const addedInformation = this.asArray(decision['description_added_information'])
+            .filter((value): value is string => typeof value === 'string')
+            .map((value) => value.trim())
+            .filter(Boolean);
+          if (addedInformation.some((value) => genericAddedInformation.has(value.toLowerCase()))) {
+            errors.push(`Doormat ${doormatIndex} description-repeats-link-text uses generic added information.`);
+          }
+          if (decision['adds_distinct_information'] === true) {
+            if (!addedInformation.length) errors.push(`Doormat ${doormatIndex} says its description adds distinct information but names none.`);
+            if (decisionValue !== 'does_not_apply') errors.push(`Doormat ${doormatIndex} adds distinct description information but its repetition decision is not does_not_apply.`);
+          }
+          if (decision['adds_distinct_information'] === false) {
+            if (addedInformation.length) errors.push(`Doormat ${doormatIndex} says its description adds no distinct information but lists added information.`);
+            if (decisionValue !== 'applies') errors.push(`Doormat ${doormatIndex} adds no distinct description information but its repetition decision is not applies.`);
+          }
+        }
       }
       for (const requiredId of requiredDecisionIds) {
         if (!decisionIds.has(requiredId)) errors.push(`Doormat ${doormatIndex} is missing the ${requiredId} issue decision.`);
@@ -1791,7 +1827,13 @@ export class DoormatAnalysisService {
       if (!Array.isArray(doormat['issues'])) {
         errors.push(`Doormat ${doormatIndex} issues must be an array.`);
       } else {
-        this.validateIssues(this.asArray(doormat['issues']), taxonomyIds, `Doormat ${doormatIndex}`, errors);
+        const doormatIssues = this.asArray(doormat['issues']);
+        const hasRepetitionIssue = doormatIssues.some((rawIssue) => this.cleanString(this.asRecord(rawIssue)?.['issue_category']) === 'description-repeats-link-text');
+        if (repetitionDecision === 'applies' && !hasRepetitionIssue) errors.push(`Doormat ${doormatIndex} has an applies repetition decision but no description-repeats-link-text issue.`);
+        if (repetitionDecision && repetitionDecision !== 'applies' && hasRepetitionIssue) {
+          errors.push(`Doormat ${doormatIndex} has a description-repeats-link-text issue but its repetition decision is ${repetitionDecision}.`);
+        }
+        this.validateIssues(doormatIssues, taxonomyIds, `Doormat ${doormatIndex}`, errors);
       }
     }
 
