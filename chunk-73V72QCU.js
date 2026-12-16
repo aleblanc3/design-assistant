@@ -2740,7 +2740,7 @@ var FileUploadModule = class _FileUploadModule {
 var REQUIRED_COLUMNS = {
   noindex: ["Template", "No index", "Public path", "Last Published date", "Last Unpublished date"],
   visits: ["Title", "Current status", "URL", "Visits"],
-  vanities: ["Vanity", "Destination Page URL (Final)"]
+  vanities: ["Vanity URL", "Destination link (Final)"]
 };
 var EXCLUDED_SECTIONS = ["/dev-tax-training-do-not-publish", "/dev-impot-formation-do-not-publish", "/web-services-test", "/test-services-web"];
 function parseCsv(text) {
@@ -3516,4 +3516,4 @@ var UploadReportComponent = class _UploadReportComponent {
 export {
   UploadReportComponent
 };
-//# sourceMappingURL=chunk-K563XM45.js.map
+//# sourceMappingURL=chunk-73V72QCU.js.map
