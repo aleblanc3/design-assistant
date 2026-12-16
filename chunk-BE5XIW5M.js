@@ -2739,7 +2739,7 @@ var FileUploadModule = class _FileUploadModule {
 // src/app/views/toolbox/dev-tools/upload-report/upload-report.util.ts
 var REQUIRED_COLUMNS = {
   noindex: ["Template", "No index", "Public path", "Last Published date", "Last Unpublished date"],
-  visits: ["Title", "Current status", "URL", "Visits"],
+  visits: ["Title", "Page status", "URL", "Visits"],
   vanities: ["Vanity URL", "Destination link (Final)"]
 };
 var EXCLUDED_SECTIONS = ["/dev-tax-training-do-not-publish", "/dev-impot-formation-do-not-publish", "/web-services-test", "/test-services-web"];
@@ -2826,7 +2826,8 @@ function extractVisits(rows) {
   const entries = [];
   for (const row of rows) {
     const url = row["URL"]?.trim();
-    if (!url || row["Current status"]?.trim().toLowerCase() !== "live")
+    const statuses = (row["Page status"] ?? "").split(",").map((s2) => s2.trim().toLowerCase());
+    if (!url || !statuses.includes("live"))
       continue;
     const visits = parseInt((row["Visits"] ?? "").replace(/,/g, ""), 10);
     entries.push({ url, title: row["Title"]?.trim() ?? "", visits: Number.isNaN(visits) ? 0 : visits });
@@ -3516,4 +3517,4 @@ var UploadReportComponent = class _UploadReportComponent {
 export {
   UploadReportComponent
 };
-//# sourceMappingURL=chunk-73V72QCU.js.map
+//# sourceMappingURL=chunk-BE5XIW5M.js.map

@@ -8524,7 +8524,7 @@ var routes = [
       },
       {
         path: "upload-report",
-        loadComponent: () => import("./chunk-73V72QCU.js").then((m) => m.UploadReportComponent),
+        loadComponent: () => import("./chunk-BE5XIW5M.js").then((m) => m.UploadReportComponent),
         title: "dev.uploadReport._title"
       }
     ]
@@ -8577,4 +8577,4 @@ var appConfig = {
 
 // src/main.ts
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# sourceMappingURL=main-4QLFK7XC.js.map
+//# sourceMappingURL=main-C6CDE5OB.js.map
