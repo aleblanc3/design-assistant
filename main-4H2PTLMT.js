@@ -8448,7 +8448,7 @@ var routes = [
   //HELP CONTENT
   {
     path: "help",
-    loadComponent: () => import("./chunk-HFFF2DJP.js").then((m) => m.HelpComponent),
+    loadComponent: () => import("./chunk-6WMYYDBC.js").then((m) => m.HelpComponent),
     title: "help._title",
     data: { breadcrumbKey: "home" }
   },
@@ -8524,7 +8524,7 @@ var routes = [
       },
       {
         path: "upload-report",
-        loadComponent: () => import("./chunk-R44FSQUT.js").then((m) => m.UploadReportComponent),
+        loadComponent: () => import("./chunk-UG26RK2K.js").then((m) => m.UploadReportComponent),
         title: "dev.uploadReport._title"
       }
     ]
@@ -8577,4 +8577,4 @@ var appConfig = {
 
 // src/main.ts
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# sourceMappingURL=main-YW7RYPAM.js.map
+//# sourceMappingURL=main-4H2PTLMT.js.map
