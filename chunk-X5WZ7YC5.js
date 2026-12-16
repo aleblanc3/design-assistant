@@ -19,7 +19,7 @@ import {
 } from "./chunk-IMREXCGP.js";
 import {
   CompareLanguagesComponent
-} from "./chunk-5QMXPGPW.js";
+} from "./chunk-RGNPZDF2.js";
 import "./chunk-SCTKBOW4.js";
 import "./chunk-HANVVF5P.js";
 import {
@@ -28,7 +28,7 @@ import {
 } from "./chunk-CEVIGIMH.js";
 import {
   CompareSelectComponent
-} from "./chunk-V6KTFH4P.js";
+} from "./chunk-D62BCSEN.js";
 import {
   TableMetadataService
 } from "./chunk-WP3BRDIX.js";
@@ -64,7 +64,7 @@ import {
   Tabs,
   TabsModule
 } from "./chunk-IGGBULQR.js";
-import "./chunk-PBEXBZFD.js";
+import "./chunk-5FUGUVLR.js";
 import {
   Drawer,
   DrawerModule
@@ -14848,4 +14848,4 @@ var CompareComponent = class _CompareComponent {
 export {
   CompareComponent
 };
-//# sourceMappingURL=chunk-QHEAWBIQ.js.map
+//# sourceMappingURL=chunk-X5WZ7YC5.js.map

@@ -2850,14 +2850,14 @@ var _c22 = (a0, a1, a2, a3) => ({ live: a0, unknown: a1, unpublished: a2, total:
 var _c32 = (a0) => ({ total: a0 });
 var _c42 = (a0, a1) => ({ destinations: a0, total: a1 });
 var _c52 = (a0, a1) => [a0, a1];
-function UploadReportComponent_ng_template_10_Template(rf, ctx) {
+function UploadReportComponent_ng_template_11_Template(rf, ctx) {
 }
-function UploadReportComponent_ng_template_12_Template(rf, ctx) {
+function UploadReportComponent_ng_template_13_Template(rf, ctx) {
 }
-function UploadReportComponent_ng_template_14_Template(rf, ctx) {
+function UploadReportComponent_ng_template_15_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 17)(1, "p", 10);
-    \u0275\u0275element(2, "i", 18);
+    \u0275\u0275elementStart(0, "div", 18)(1, "p", 11);
+    \u0275\u0275element(2, "i", 19);
     \u0275\u0275text(3);
     \u0275\u0275element(4, "br");
     \u0275\u0275text(5);
@@ -2872,22 +2872,22 @@ function UploadReportComponent_ng_template_14_Template(rf, ctx) {
     \u0275\u0275textInterpolate(ctx_r1.formatSize(file_r1.size));
   }
 }
-function UploadReportComponent_ng_template_16_Template(rf, ctx) {
+function UploadReportComponent_ng_template_17_Template(rf, ctx) {
   if (rf & 1) {
     const _r3 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 19);
-    \u0275\u0275listener("click", function UploadReportComponent_ng_template_16_Template_div_click_0_listener() {
+    \u0275\u0275elementStart(0, "div", 20);
+    \u0275\u0275listener("click", function UploadReportComponent_ng_template_17_Template_div_click_0_listener() {
       \u0275\u0275restoreView(_r3);
       \u0275\u0275nextContext();
-      const fileUploadRef_r4 = \u0275\u0275reference(9);
+      const fileUploadRef_r4 = \u0275\u0275reference(10);
       return \u0275\u0275resetView(fileUploadRef_r4.choose());
-    })("keydown", function UploadReportComponent_ng_template_16_Template_div_keydown_0_listener($event) {
+    })("keydown", function UploadReportComponent_ng_template_17_Template_div_keydown_0_listener($event) {
       \u0275\u0275restoreView(_r3);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.uploadOnKeydown($event));
     });
-    \u0275\u0275element(1, "i", 20);
-    \u0275\u0275elementStart(2, "p", 21);
+    \u0275\u0275element(1, "i", 21);
+    \u0275\u0275elementStart(2, "p", 22);
     \u0275\u0275text(3);
     \u0275\u0275pipe(4, "translate");
     \u0275\u0275elementEnd()();
@@ -2897,9 +2897,9 @@ function UploadReportComponent_ng_template_16_Template(rf, ctx) {
     \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(4, 1, "dev.uploadReport.csv.instruction"));
   }
 }
-function UploadReportComponent_Conditional_19_Template(rf, ctx) {
+function UploadReportComponent_Conditional_20_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "p-message", 9);
+    \u0275\u0275elementStart(0, "p-message", 10);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
   }
@@ -2909,9 +2909,9 @@ function UploadReportComponent_Conditional_19_Template(rf, ctx) {
     \u0275\u0275textInterpolate(ctx_r1.error());
   }
 }
-function UploadReportComponent_Conditional_20_Template(rf, ctx) {
+function UploadReportComponent_Conditional_21_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "p", 10);
+    \u0275\u0275elementStart(0, "p", 11);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "translate");
     \u0275\u0275elementEnd();
@@ -2922,9 +2922,9 @@ function UploadReportComponent_Conditional_20_Template(rf, ctx) {
     \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(2, 1, "dev.uploadReport.summary.noindex", \u0275\u0275pureFunction4(4, _c22, ctx_r1.counts().live, ctx_r1.counts().unknown, ctx_r1.counts().unpublished, ctx_r1.pagesToCrawl().length)));
   }
 }
-function UploadReportComponent_Conditional_21_Template(rf, ctx) {
+function UploadReportComponent_Conditional_22_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "p", 10);
+    \u0275\u0275elementStart(0, "p", 11);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "translate");
     \u0275\u0275elementEnd();
@@ -2935,9 +2935,9 @@ function UploadReportComponent_Conditional_21_Template(rf, ctx) {
     \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(2, 1, "dev.uploadReport.summary.visits", \u0275\u0275pureFunction1(4, _c32, ctx_r1.visits().length)));
   }
 }
-function UploadReportComponent_Conditional_22_Template(rf, ctx) {
+function UploadReportComponent_Conditional_23_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "p", 10);
+    \u0275\u0275elementStart(0, "p", 11);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "translate");
     \u0275\u0275elementEnd();
@@ -2948,12 +2948,12 @@ function UploadReportComponent_Conditional_22_Template(rf, ctx) {
     \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(2, 1, "dev.uploadReport.summary.vanities", \u0275\u0275pureFunction2(4, _c42, ctx_r1.vanities().length, ctx_r1.vanityCount())));
   }
 }
-function UploadReportComponent_Conditional_26_Template(rf, ctx) {
+function UploadReportComponent_Conditional_27_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "p-message", 13);
+    \u0275\u0275elementStart(0, "p-message", 14);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "translate");
-    \u0275\u0275elementStart(3, "a", 22);
+    \u0275\u0275elementStart(3, "a", 23);
     \u0275\u0275text(4);
     \u0275\u0275elementEnd()();
   }
@@ -2967,9 +2967,9 @@ function UploadReportComponent_Conditional_26_Template(rf, ctx) {
     \u0275\u0275textInterpolate(ctx_r1.prUrl());
   }
 }
-function UploadReportComponent_Conditional_30_Template(rf, ctx) {
+function UploadReportComponent_Conditional_33_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "p-message", 15);
+    \u0275\u0275elementStart(0, "p-message", 16);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "translate");
     \u0275\u0275elementEnd();
@@ -2979,7 +2979,7 @@ function UploadReportComponent_Conditional_30_Template(rf, ctx) {
     \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 1, "dev.uploadReport.files.error"));
   }
 }
-function UploadReportComponent_ng_template_32_Template(rf, ctx) {
+function UploadReportComponent_ng_template_35_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "tr")(1, "th");
     \u0275\u0275text(2);
@@ -3009,7 +3009,7 @@ function UploadReportComponent_ng_template_32_Template(rf, ctx) {
     \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(12, 10, "dev.uploadReport.files.main"));
   }
 }
-function UploadReportComponent_ng_template_34_For_8_Conditional_1_Conditional_1_Template(rf, ctx) {
+function UploadReportComponent_ng_template_37_For_8_Conditional_1_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275text(0);
     \u0275\u0275pipe(1, "date");
@@ -3020,7 +3020,7 @@ function UploadReportComponent_ng_template_34_For_8_Conditional_1_Conditional_1_
     \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind4(1, 1, commit_r5.date, "d MMM y, HH:mm", void 0, ctx_r1.projectCache.numberLocale()), " ");
   }
 }
-function UploadReportComponent_ng_template_34_For_8_Conditional_1_Conditional_2_Template(rf, ctx) {
+function UploadReportComponent_ng_template_37_For_8_Conditional_1_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275text(0);
     \u0275\u0275pipe(1, "date");
@@ -3033,10 +3033,10 @@ function UploadReportComponent_ng_template_34_For_8_Conditional_1_Conditional_2_
     \u0275\u0275textInterpolate2(" ", \u0275\u0275pipeBind4(1, 2, commit_r5.date, "MMM d, y, h:mm", void 0, ctx_r1.projectCache.numberLocale()), " ", \u0275\u0275pipeBind1(3, 12, \u0275\u0275pipeBind4(2, 7, commit_r5.date, "a", void 0, "en-US")), " ");
   }
 }
-function UploadReportComponent_ng_template_34_For_8_Conditional_1_Template(rf, ctx) {
+function UploadReportComponent_ng_template_37_For_8_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "a", 22);
-    \u0275\u0275conditionalCreate(1, UploadReportComponent_ng_template_34_For_8_Conditional_1_Conditional_1_Template, 2, 6)(2, UploadReportComponent_ng_template_34_For_8_Conditional_1_Conditional_2_Template, 4, 14);
+    \u0275\u0275elementStart(0, "a", 23);
+    \u0275\u0275conditionalCreate(1, UploadReportComponent_ng_template_37_For_8_Conditional_1_Conditional_1_Template, 2, 6)(2, UploadReportComponent_ng_template_37_For_8_Conditional_1_Conditional_2_Template, 4, 14);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -3047,15 +3047,15 @@ function UploadReportComponent_ng_template_34_For_8_Conditional_1_Template(rf, c
     \u0275\u0275conditional(ctx_r1.projectCache.uiLang() === "fr" ? 1 : 2);
   }
 }
-function UploadReportComponent_ng_template_34_For_8_Conditional_2_Template(rf, ctx) {
+function UploadReportComponent_ng_template_37_For_8_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "i", 23);
+    \u0275\u0275element(0, "i", 24);
   }
 }
-function UploadReportComponent_ng_template_34_For_8_Template(rf, ctx) {
+function UploadReportComponent_ng_template_37_For_8_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "td");
-    \u0275\u0275conditionalCreate(1, UploadReportComponent_ng_template_34_For_8_Conditional_1_Template, 3, 2, "a", 22)(2, UploadReportComponent_ng_template_34_For_8_Conditional_2_Template, 1, 0, "i", 23);
+    \u0275\u0275conditionalCreate(1, UploadReportComponent_ng_template_37_For_8_Conditional_1_Template, 3, 2, "a", 23)(2, UploadReportComponent_ng_template_37_For_8_Conditional_2_Template, 1, 0, "i", 24);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -3064,7 +3064,7 @@ function UploadReportComponent_ng_template_34_For_8_Template(rf, ctx) {
     \u0275\u0275conditional(commit_r5 ? 1 : 2);
   }
 }
-function UploadReportComponent_ng_template_34_Template(rf, ctx) {
+function UploadReportComponent_ng_template_37_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "tr")(1, "td");
     \u0275\u0275text(2);
@@ -3073,7 +3073,7 @@ function UploadReportComponent_ng_template_34_Template(rf, ctx) {
     \u0275\u0275elementStart(4, "td")(5, "code");
     \u0275\u0275text(6);
     \u0275\u0275elementEnd()();
-    \u0275\u0275repeaterCreate(7, UploadReportComponent_ng_template_34_For_8_Template, 3, 1, "td", null, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275repeaterCreate(7, UploadReportComponent_ng_template_37_For_8_Template, 3, 1, "td", null, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -3308,7 +3308,7 @@ var UploadReportComponent = class _UploadReportComponent {
     if (rf & 2) {
       \u0275\u0275queryAdvance();
     }
-  }, decls: 36, vars: 29, consts: [["fileUploadRef", ""], ["header", ""], ["content", ""], ["file", ""], ["empty", ""], ["body", ""], ["id", "wb-cont"], ["accept", ".csv", "mode", "advanced", "name", "csv[]", "styleClass", "border-none", 3, "uploadHandler", "auto", "customUpload", "maxFileSize"], [1, "flex", "flex-column", "gap-2", "mx-3", "mt-1"], ["icon", "pi pi-times", "severity", "error"], [1, "text-xl"], [1, "flex", "justify-content-end", "gap-2"], ["icon", "pi pi-send", "severity", "primary", 3, "onClick", "disabled", "label", "loading"], ["severity", "success"], [1, "text-2xl", "mt-4"], ["severity", "warn"], ["size", "small", "stripedRows", "", 3, "loading", "value"], [1, "flex", "flex-column", "align-items-center", "justify-content-center", "p-3", "border-solid", "border-round", "surface-border", "surface-100"], [1, "pi", "pi-file-excel", "text-blue-500", "text-2xl", "mr-1"], ["role", "button", "tabindex", "0", 1, "flex", "flex-column", "align-items-center", "justify-content-center", "p-3", "border-dashed", "border-round", "surface-border", "surface-100", "hover:surface-200", "hover:border-primary", "transition-colors", "transition-duration-500", "cursor-pointer", 3, "click", "keydown"], [1, "pi", "pi-upload", "border-2", "border-circle", "surface-border", "p-4", "text-5xl", "text-color-secondary"], [1, "m-0", "mt-3", "text-xl"], ["rel", "noopener", "target", "_blank", 3, "href"], [1, "pi", "pi-minus", "text-xl", "text-gray-400"]], template: function UploadReportComponent_Template(rf, ctx) {
+  }, decls: 39, vars: 31, consts: [["fileUploadRef", ""], ["header", ""], ["content", ""], ["file", ""], ["empty", ""], ["body", ""], ["id", "wb-cont"], [1, "flex", "flex-column", "gap-2"], ["accept", ".csv", "mode", "advanced", "name", "csv[]", "styleClass", "border-none", 3, "uploadHandler", "auto", "customUpload", "maxFileSize"], [1, "flex", "flex-column", "gap-2", "mx-3", "mt-1"], ["icon", "pi pi-times", "severity", "error"], [1, "text-xl"], [1, "flex", "justify-content-end", "gap-2"], ["icon", "pi pi-send", "severity", "primary", 3, "onClick", "disabled", "label", "loading"], ["icon", "pi pi-check-circle", "severity", "success"], [1, "text-2xl", "my-0"], ["icon", "pi pi-exclamation-triangle", "severity", "warn"], ["size", "small", "stripedRows", "", 3, "loading", "value"], [1, "flex", "flex-column", "align-items-center", "justify-content-center", "p-3", "border-solid", "border-round", "surface-border", "surface-100"], [1, "pi", "pi-file-excel", "text-blue-500", "text-2xl", "mr-1"], ["role", "button", "tabindex", "0", 1, "flex", "flex-column", "align-items-center", "justify-content-center", "p-3", "border-dashed", "border-round", "surface-border", "surface-100", "hover:surface-200", "hover:border-primary", "transition-colors", "transition-duration-500", "cursor-pointer", 3, "click", "keydown"], [1, "pi", "pi-upload", "border-2", "border-circle", "surface-border", "p-4", "text-5xl", "text-color-secondary"], [1, "m-0", "mt-3", "text-xl"], ["rel", "noopener", "target", "_blank", 3, "href"], [1, "pi", "pi-minus", "text-xl", "text-gray-400"]], template: function UploadReportComponent_Template(rf, ctx) {
     if (rf & 1) {
       \u0275\u0275elementStart(0, "h1", 6);
       \u0275\u0275text(1);
@@ -3319,55 +3319,57 @@ var UploadReportComponent = class _UploadReportComponent {
       \u0275\u0275pipe(5, "translate");
       \u0275\u0275pipe(6, "translate");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(7, "div")(8, "p-fileupload", 7, 0);
-      \u0275\u0275listener("uploadHandler", function UploadReportComponent_Template_p_fileupload_uploadHandler_8_listener($event) {
+      \u0275\u0275elementStart(7, "div", 7)(8, "div")(9, "p-fileupload", 8, 0);
+      \u0275\u0275listener("uploadHandler", function UploadReportComponent_Template_p_fileupload_uploadHandler_9_listener($event) {
         return ctx.getCSVContent($event);
       });
-      \u0275\u0275template(10, UploadReportComponent_ng_template_10_Template, 0, 0, "ng-template", null, 1, \u0275\u0275templateRefExtractor)(12, UploadReportComponent_ng_template_12_Template, 0, 0, "ng-template", null, 2, \u0275\u0275templateRefExtractor)(14, UploadReportComponent_ng_template_14_Template, 6, 2, "ng-template", null, 3, \u0275\u0275templateRefExtractor)(16, UploadReportComponent_ng_template_16_Template, 5, 3, "ng-template", null, 4, \u0275\u0275templateRefExtractor);
+      \u0275\u0275template(11, UploadReportComponent_ng_template_11_Template, 0, 0, "ng-template", null, 1, \u0275\u0275templateRefExtractor)(13, UploadReportComponent_ng_template_13_Template, 0, 0, "ng-template", null, 2, \u0275\u0275templateRefExtractor)(15, UploadReportComponent_ng_template_15_Template, 6, 2, "ng-template", null, 3, \u0275\u0275templateRefExtractor)(17, UploadReportComponent_ng_template_17_Template, 5, 3, "ng-template", null, 4, \u0275\u0275templateRefExtractor);
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(18, "div", 8);
-      \u0275\u0275conditionalCreate(19, UploadReportComponent_Conditional_19_Template, 2, 1, "p-message", 9);
-      \u0275\u0275conditionalCreate(20, UploadReportComponent_Conditional_20_Template, 3, 9, "p", 10)(21, UploadReportComponent_Conditional_21_Template, 3, 6, "p", 10)(22, UploadReportComponent_Conditional_22_Template, 3, 7, "p", 10);
-      \u0275\u0275elementStart(23, "div", 11)(24, "p-button", 12);
-      \u0275\u0275pipe(25, "translate");
-      \u0275\u0275listener("onClick", function UploadReportComponent_Template_p_button_onClick_24_listener() {
+      \u0275\u0275elementStart(19, "div", 9);
+      \u0275\u0275conditionalCreate(20, UploadReportComponent_Conditional_20_Template, 2, 1, "p-message", 10);
+      \u0275\u0275conditionalCreate(21, UploadReportComponent_Conditional_21_Template, 3, 9, "p", 11)(22, UploadReportComponent_Conditional_22_Template, 3, 6, "p", 11)(23, UploadReportComponent_Conditional_23_Template, 3, 7, "p", 11);
+      \u0275\u0275elementStart(24, "div", 12)(25, "p-button", 13);
+      \u0275\u0275pipe(26, "translate");
+      \u0275\u0275listener("onClick", function UploadReportComponent_Template_p_button_onClick_25_listener() {
         return ctx.uploadData();
       });
       \u0275\u0275elementEnd()();
-      \u0275\u0275conditionalCreate(26, UploadReportComponent_Conditional_26_Template, 5, 5, "p-message", 13);
+      \u0275\u0275conditionalCreate(27, UploadReportComponent_Conditional_27_Template, 5, 5, "p-message", 14);
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(27, "h2", 14);
-      \u0275\u0275text(28);
-      \u0275\u0275pipe(29, "translate");
+      \u0275\u0275elementStart(28, "div")(29, "div", 7)(30, "h2", 15);
+      \u0275\u0275text(31);
+      \u0275\u0275pipe(32, "translate");
       \u0275\u0275elementEnd();
-      \u0275\u0275conditionalCreate(30, UploadReportComponent_Conditional_30_Template, 3, 3, "p-message", 15);
-      \u0275\u0275elementStart(31, "p-table", 16);
-      \u0275\u0275template(32, UploadReportComponent_ng_template_32_Template, 13, 12, "ng-template", null, 1, \u0275\u0275templateRefExtractor)(34, UploadReportComponent_ng_template_34_Template, 9, 7, "ng-template", null, 5, \u0275\u0275templateRefExtractor);
-      \u0275\u0275elementEnd();
+      \u0275\u0275conditionalCreate(33, UploadReportComponent_Conditional_33_Template, 3, 3, "p-message", 16);
+      \u0275\u0275elementStart(34, "p-table", 17);
+      \u0275\u0275template(35, UploadReportComponent_ng_template_35_Template, 13, 12, "ng-template", null, 1, \u0275\u0275templateRefExtractor)(37, UploadReportComponent_ng_template_37_Template, 9, 7, "ng-template", null, 5, \u0275\u0275templateRefExtractor);
+      \u0275\u0275elementEnd()()()();
     }
     if (rf & 2) {
       \u0275\u0275advance();
-      \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 18, "dev.uploadReport._title"));
+      \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 20, "dev.uploadReport._title"));
       \u0275\u0275advance(3);
-      \u0275\u0275textInterpolate2("", \u0275\u0275pipeBind1(5, 20, "dev.uploadReport.description"), "", \u0275\u0275pipeBind1(6, 22, "dev.uploadReport.description2"));
-      \u0275\u0275advance(3);
+      \u0275\u0275textInterpolate2("", \u0275\u0275pipeBind1(5, 22, "dev.uploadReport.description"), "", \u0275\u0275pipeBind1(6, 24, "dev.uploadReport.description2"));
+      \u0275\u0275advance(4);
       \u0275\u0275classMap(ctx.styleCardService.cardStyles(void 0, void 0, true, void 0, void 0, "px-3 pb-3"));
       \u0275\u0275advance();
       \u0275\u0275property("auto", true)("customUpload", true)("maxFileSize", 104857600);
       \u0275\u0275advance(11);
-      \u0275\u0275conditional(ctx.error() ? 19 : -1);
+      \u0275\u0275conditional(ctx.error() ? 20 : -1);
       \u0275\u0275advance();
-      \u0275\u0275conditional(ctx.reportType() === "noindex" ? 20 : ctx.reportType() === "visits" ? 21 : ctx.reportType() === "vanities" ? 22 : -1);
+      \u0275\u0275conditional(ctx.reportType() === "noindex" ? 21 : ctx.reportType() === "visits" ? 22 : ctx.reportType() === "vanities" ? 23 : -1);
       \u0275\u0275advance(4);
-      \u0275\u0275property("disabled", !ctx.reportFile() || !!ctx.prUrl())("label", \u0275\u0275pipeBind1(25, 24, "common.openPR"))("loading", ctx.loading());
+      \u0275\u0275property("disabled", !ctx.reportFile() || !!ctx.prUrl())("label", \u0275\u0275pipeBind1(26, 26, "common.openPR"))("loading", ctx.loading());
       \u0275\u0275advance(2);
-      \u0275\u0275conditional(ctx.prUrl() ? 26 : -1);
-      \u0275\u0275advance(2);
-      \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(29, 26, "dev.uploadReport.files._title"));
-      \u0275\u0275advance(2);
-      \u0275\u0275conditional(ctx.fileHistory.error() ? 30 : -1);
+      \u0275\u0275conditional(ctx.prUrl() ? 27 : -1);
       \u0275\u0275advance();
-      \u0275\u0275property("loading", ctx.fileHistory.isLoading())("value", ctx.fileHistory.value() ?? \u0275\u0275pureFunction0(28, _c16));
+      \u0275\u0275classMap(ctx.styleCardService.cardStyles());
+      \u0275\u0275advance(3);
+      \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(32, 28, "dev.uploadReport.files._title"));
+      \u0275\u0275advance(2);
+      \u0275\u0275conditional(ctx.fileHistory.error() ? 33 : -1);
+      \u0275\u0275advance();
+      \u0275\u0275property("loading", ctx.fileHistory.isLoading())("value", ctx.fileHistory.value() ?? \u0275\u0275pureFunction0(30, _c16));
     }
   }, dependencies: [FormsModule, ButtonModule, Button, FileUploadModule, FileUpload, MessageModule, Message, TableModule, Table, DatePipe, LowerCasePipe, TranslatePipe], encapsulation: 2, changeDetection: 0 });
 };
@@ -3376,106 +3378,111 @@ var UploadReportComponent = class _UploadReportComponent {
     type: Component,
     args: [{ selector: "aida-upload-report", imports: [DatePipe, FormsModule, LowerCasePipe, TranslatePipe, ButtonModule, FileUploadModule, MessageModule, TableModule], changeDetection: ChangeDetectionStrategy.OnPush, template: `<h1 id="wb-cont">{{ 'dev.uploadReport._title' | translate }}</h1>\r
 <p>{{ 'dev.uploadReport.description' | translate }}{{ 'dev.uploadReport.description2' | translate }}</p>\r
+<div class="flex flex-column gap-2">\r
+  <div [class]="styleCardService.cardStyles(undefined, undefined, true, undefined, undefined, 'px-3 pb-3')">\r
+    <!-- File input -->\r
+    <p-fileupload\r
+      [auto]="true"\r
+      [customUpload]="true"\r
+      [maxFileSize]="104857600"\r
+      (uploadHandler)="getCSVContent($event)"\r
+      #fileUploadRef\r
+      accept=".csv"\r
+      mode="advanced"\r
+      name="csv[]"\r
+      styleClass="border-none"\r
+    >\r
+      <ng-template #header />\r
+      <ng-template #content />\r
 \r
-<div [class]="styleCardService.cardStyles(undefined, undefined, true, undefined, undefined, 'px-3 pb-3')">\r
-  <!-- File input -->\r
-  <p-fileupload\r
-    [auto]="true"\r
-    [customUpload]="true"\r
-    [maxFileSize]="104857600"\r
-    (uploadHandler)="getCSVContent($event)"\r
-    #fileUploadRef\r
-    accept=".csv"\r
-    mode="advanced"\r
-    name="csv[]"\r
-    styleClass="border-none"\r
-  >\r
-    <ng-template #header />\r
-    <ng-template #content />\r
+      <!--List of files (only shows when emit fxn is decoupled from upload)-->\r
+      <ng-template #file let-file>\r
+        <div class="flex flex-column align-items-center justify-content-center p-3 border-solid border-round surface-border surface-100">\r
+          <p class="text-xl"><i class="pi pi-file-excel text-blue-500 text-2xl mr-1"></i>{{ file.name }}<br />{{ formatSize(file.size) }}</p>\r
+        </div>\r
+      </ng-template>\r
 \r
-    <!--List of files (only shows when emit fxn is decoupled from upload)-->\r
-    <ng-template #file let-file>\r
-      <div class="flex flex-column align-items-center justify-content-center p-3 border-solid border-round surface-border surface-100">\r
-        <p class="text-xl"><i class="pi pi-file-excel text-blue-500 text-2xl mr-1"></i>{{ file.name }}<br />{{ formatSize(file.size) }}</p>\r
+      <!--Drag & drop upload box-->\r
+      <ng-template #empty>\r
+        <div\r
+          (click)="fileUploadRef.choose()"\r
+          (keydown)="uploadOnKeydown($event)"\r
+          class="flex flex-column align-items-center justify-content-center p-3 border-dashed border-round surface-border surface-100 hover:surface-200 hover:border-primary transition-colors transition-duration-500 cursor-pointer"\r
+          role="button"\r
+          tabindex="0"\r
+        >\r
+          <i class="pi pi-upload border-2 border-circle surface-border p-4 text-5xl text-color-secondary"></i>\r
+          <p class="m-0 mt-3 text-xl">{{ 'dev.uploadReport.csv.instruction' | translate }}</p>\r
+        </div>\r
+      </ng-template>\r
+    </p-fileupload>\r
+    <div class="flex flex-column gap-2 mx-3 mt-1">\r
+      @if (error()) {\r
+        <p-message icon="pi pi-times" severity="error">{{ error() }}</p-message>\r
+      }\r
+\r
+      <!-- Results summary -->\r
+      @if (reportType() === 'noindex') {\r
+        <p class="text-xl">{{ 'dev.uploadReport.summary.noindex' | translate: { live: counts().live, unknown: counts().unknown, unpublished: counts().unpublished, total: pagesToCrawl().length } }}</p>\r
+      } @else if (reportType() === 'visits') {\r
+        <p class="text-xl">{{ 'dev.uploadReport.summary.visits' | translate: { total: visits().length } }}</p>\r
+      } @else if (reportType() === 'vanities') {\r
+        <p class="text-xl">{{ 'dev.uploadReport.summary.vanities' | translate: { destinations: vanities().length, total: vanityCount() } }}</p>\r
+      }\r
+      <!-- Buttons -->\r
+      <div class="flex justify-content-end gap-2">\r
+        <p-button [disabled]="!reportFile() || !!prUrl()" [label]="'common.openPR' | translate" [loading]="loading()" (onClick)="uploadData()" icon="pi pi-send" severity="primary" />\r
       </div>\r
-    </ng-template>\r
-\r
-    <!--Drag & drop upload box-->\r
-    <ng-template #empty>\r
-      <div\r
-        (click)="fileUploadRef.choose()"\r
-        (keydown)="uploadOnKeydown($event)"\r
-        class="flex flex-column align-items-center justify-content-center p-3 border-dashed border-round surface-border surface-100 hover:surface-200 hover:border-primary transition-colors transition-duration-500 cursor-pointer"\r
-        role="button"\r
-        tabindex="0"\r
-      >\r
-        <i class="pi pi-upload border-2 border-circle surface-border p-4 text-5xl text-color-secondary"></i>\r
-        <p class="m-0 mt-3 text-xl">{{ 'dev.uploadReport.csv.instruction' | translate }}</p>\r
-      </div>\r
-    </ng-template>\r
-  </p-fileupload>\r
-  <div class="flex flex-column gap-2 mx-3 mt-1">\r
-    @if (error()) {\r
-      <p-message icon="pi pi-times" severity="error">{{ error() }}</p-message>\r
-    }\r
-\r
-    <!-- Results summary -->\r
-    @if (reportType() === 'noindex') {\r
-      <p class="text-xl">{{ 'dev.uploadReport.summary.noindex' | translate: { live: counts().live, unknown: counts().unknown, unpublished: counts().unpublished, total: pagesToCrawl().length } }}</p>\r
-    } @else if (reportType() === 'visits') {\r
-      <p class="text-xl">{{ 'dev.uploadReport.summary.visits' | translate: { total: visits().length } }}</p>\r
-    } @else if (reportType() === 'vanities') {\r
-      <p class="text-xl">{{ 'dev.uploadReport.summary.vanities' | translate: { destinations: vanities().length, total: vanityCount() } }}</p>\r
-    }\r
-    <!-- Buttons -->\r
-    <div class="flex justify-content-end gap-2">\r
-      <p-button [disabled]="!reportFile() || !!prUrl()" [label]="'common.openPR' | translate" [loading]="loading()" (onClick)="uploadData()" icon="pi pi-send" severity="primary" />\r
+      @if (prUrl()) {\r
+        <p-message icon="pi pi-check-circle" severity="success">\r
+          {{ 'dev.uploadReport.prCreated' | translate }} <a [href]="prUrl()" rel="noopener" target="_blank">{{ prUrl() }}</a>\r
+        </p-message>\r
+      }\r
     </div>\r
-    @if (prUrl()) {\r
-      <p-message severity="success">\r
-        {{ 'dev.uploadReport.prCreated' | translate }} <a [href]="prUrl()" rel="noopener" target="_blank">{{ prUrl() }}</a>\r
-      </p-message>\r
-    }\r
+  </div>\r
+\r
+  <div [class]="styleCardService.cardStyles()">\r
+    <div class="flex flex-column gap-2">\r
+      <h2 class="text-2xl my-0">{{ 'dev.uploadReport.files._title' | translate }}</h2>\r
+      @if (fileHistory.error()) {\r
+        <p-message icon="pi pi-exclamation-triangle" severity="warn">{{ 'dev.uploadReport.files.error' | translate }}</p-message>\r
+      }\r
+      <p-table [loading]="fileHistory.isLoading()" [value]="fileHistory.value() ?? []" size="small" stripedRows>\r
+        <ng-template #header>\r
+          <tr>\r
+            <th>{{ 'common.file' | translate }}</th>\r
+            <th>{{ 'common.type' | translate }}</th>\r
+            <th>{{ 'dev.uploadReport.files.dev' | translate }}</th>\r
+            <th>{{ 'dev.uploadReport.files.main' | translate }}</th>\r
+          </tr>\r
+        </ng-template>\r
+        <ng-template #body let-row>\r
+          <tr>\r
+            <td>{{ row.labelKey | translate }}</td>\r
+            <td>\r
+              <code>{{ row.accept }}</code>\r
+            </td>\r
+            @for (commit of [row.dev, row.main]; track $index) {\r
+              <td>\r
+                @if (commit) {\r
+                  <a [href]="commit.url" rel="noopener" target="_blank">\r
+                    @if (projectCache.uiLang() === 'fr') {\r
+                      {{ commit.date | date: 'd MMM y, HH:mm' : undefined : projectCache.numberLocale() }}\r
+                    } @else {\r
+                      {{ commit.date | date: 'MMM d, y, h:mm' : undefined : projectCache.numberLocale() }} {{ commit.date | date: 'a' : undefined : 'en-US' | lowercase }}\r
+                    }\r
+                  </a>\r
+                } @else {\r
+                  <i class="pi pi-minus text-xl text-gray-400"></i>\r
+                }\r
+              </td>\r
+            }\r
+          </tr>\r
+        </ng-template>\r
+      </p-table>\r
+    </div>\r
   </div>\r
 </div>\r
-\r
-<h2 class="text-2xl mt-4">{{ 'dev.uploadReport.files._title' | translate }}</h2>\r
-@if (fileHistory.error()) {\r
-  <p-message severity="warn">{{ 'dev.uploadReport.files.error' | translate }}</p-message>\r
-}\r
-<p-table [loading]="fileHistory.isLoading()" [value]="fileHistory.value() ?? []" size="small" stripedRows>\r
-  <ng-template #header>\r
-    <tr>\r
-      <th>{{ 'common.file' | translate }}</th>\r
-      <th>{{ 'common.type' | translate }}</th>\r
-      <th>{{ 'dev.uploadReport.files.dev' | translate }}</th>\r
-      <th>{{ 'dev.uploadReport.files.main' | translate }}</th>\r
-    </tr>\r
-  </ng-template>\r
-  <ng-template #body let-row>\r
-    <tr>\r
-      <td>{{ row.labelKey | translate }}</td>\r
-      <td>\r
-        <code>{{ row.accept }}</code>\r
-      </td>\r
-      @for (commit of [row.dev, row.main]; track $index) {\r
-        <td>\r
-          @if (commit) {\r
-            <a [href]="commit.url" rel="noopener" target="_blank">\r
-              @if (projectCache.uiLang() === 'fr') {\r
-                {{ commit.date | date: 'd MMM y, HH:mm' : undefined : projectCache.numberLocale() }}\r
-              } @else {\r
-                {{ commit.date | date: 'MMM d, y, h:mm' : undefined : projectCache.numberLocale() }} {{ commit.date | date: 'a' : undefined : 'en-US' | lowercase }}\r
-              }\r
-            </a>\r
-          } @else {\r
-            <i class="pi pi-minus text-xl text-gray-400"></i>\r
-          }\r
-        </td>\r
-      }\r
-    </tr>\r
-  </ng-template>\r
-</p-table>\r
 ` }]
   }], null, { fileUploadRef: [{ type: ViewChild, args: ["fileUploadRef", { isSignal: true }] }] });
 })();
@@ -3485,4 +3492,4 @@ var UploadReportComponent = class _UploadReportComponent {
 export {
   UploadReportComponent
 };
-//# sourceMappingURL=chunk-LVZWL5SO.js.map
+//# sourceMappingURL=chunk-R44FSQUT.js.map

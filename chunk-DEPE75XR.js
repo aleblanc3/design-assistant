@@ -1,6 +1,6 @@
 import {
   SettingsUserComponent
-} from "./chunk-PBEXBZFD.js";
+} from "./chunk-5FUGUVLR.js";
 import {
   Textarea,
   TextareaModule
@@ -3853,4 +3853,4 @@ var ColorGeneratorComponent = class _ColorGeneratorComponent {
 export {
   ColorGeneratorComponent
 };
-//# sourceMappingURL=chunk-SHXV37BH.js.map
+//# sourceMappingURL=chunk-DEPE75XR.js.map

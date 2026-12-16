@@ -1,13 +1,13 @@
 import {
   CompareLanguagesComponent
-} from "./chunk-5QMXPGPW.js";
+} from "./chunk-RGNPZDF2.js";
 import "./chunk-SCTKBOW4.js";
 import "./chunk-HANVVF5P.js";
-import "./chunk-V6KTFH4P.js";
+import "./chunk-D62BCSEN.js";
 import "./chunk-LGAUUEMI.js";
 import "./chunk-D2HXD6CF.js";
 import "./chunk-IGGBULQR.js";
-import "./chunk-PBEXBZFD.js";
+import "./chunk-5FUGUVLR.js";
 import "./chunk-HGUNXRNY.js";
 import "./chunk-R27AW4HN.js";
 import "./chunk-FMUUGKRX.js";
@@ -53,4 +53,4 @@ import "./chunk-YCXP4XZS.js";
 export {
   CompareLanguagesComponent
 };
-//# sourceMappingURL=chunk-32P7MD4A.js.map
+//# sourceMappingURL=chunk-VJ6YGD6R.js.map

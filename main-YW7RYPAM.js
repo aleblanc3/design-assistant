@@ -11,7 +11,7 @@ import {
   MenuProjectComponent,
   SetupProjectComponent,
   SignInButtonComponent
-} from "./chunk-VRV6WCRY.js";
+} from "./chunk-MESGWIZB.js";
 import {
   SaveButtonComponent
 } from "./chunk-MG4HRRNQ.js";
@@ -33,7 +33,7 @@ import {
 import {
   AddUrlsService
 } from "./chunk-KIXH76LJ.js";
-import "./chunk-PBEXBZFD.js";
+import "./chunk-5FUGUVLR.js";
 import "./chunk-ZI6B6CIB.js";
 import {
   TooltipDirective
@@ -8380,7 +8380,7 @@ var routes = [
       },
       {
         path: "metadata",
-        loadComponent: () => import("./chunk-RF2KWLTV.js").then((m) => m.TableMetadataComponent),
+        loadComponent: () => import("./chunk-4DD7Z4WB.js").then((m) => m.TableMetadataComponent),
         title: "metadata._title"
       },
       {
@@ -8390,19 +8390,19 @@ var routes = [
       },
       {
         path: "edit-pages",
-        loadComponent: () => import("./chunk-QHEAWBIQ.js").then((m) => m.CompareComponent),
+        loadComponent: () => import("./chunk-X5WZ7YC5.js").then((m) => m.CompareComponent),
         title: "editPages._title",
         data: { mode: "ai" }
       },
       {
         path: "compare-pages",
-        loadComponent: () => import("./chunk-QHEAWBIQ.js").then((m) => m.CompareComponent),
+        loadComponent: () => import("./chunk-X5WZ7YC5.js").then((m) => m.CompareComponent),
         title: "compare._title",
         data: { mode: "compare" }
       },
       {
         path: "compare-languages",
-        loadComponent: () => import("./chunk-32P7MD4A.js").then((m) => m.CompareLanguagesComponent),
+        loadComponent: () => import("./chunk-VJ6YGD6R.js").then((m) => m.CompareLanguagesComponent),
         title: "languages._title"
       }
     ]
@@ -8462,7 +8462,7 @@ var routes = [
   {
     path: "standalone",
     pathMatch: "full",
-    loadComponent: () => import("./chunk-QUYYTJYF.js").then((m) => m.StandaloneComponent),
+    loadComponent: () => import("./chunk-7YK7S5MC.js").then((m) => m.StandaloneComponent),
     title: "standalone._title"
   },
   {
@@ -8490,7 +8490,7 @@ var routes = [
   {
     path: "dev",
     pathMatch: "full",
-    loadComponent: () => import("./chunk-RU6PMESK.js").then((m) => m.DevToolsComponent),
+    loadComponent: () => import("./chunk-PWN6ORVH.js").then((m) => m.DevToolsComponent),
     title: "dev._title"
   },
   {
@@ -8504,7 +8504,7 @@ var routes = [
       },
       {
         path: "colour-generator",
-        loadComponent: () => import("./chunk-SHXV37BH.js").then((m) => m.ColorGeneratorComponent),
+        loadComponent: () => import("./chunk-DEPE75XR.js").then((m) => m.ColorGeneratorComponent),
         title: "dev.colors._title"
       },
       {
@@ -8524,7 +8524,7 @@ var routes = [
       },
       {
         path: "upload-report",
-        loadComponent: () => import("./chunk-LVZWL5SO.js").then((m) => m.UploadReportComponent),
+        loadComponent: () => import("./chunk-R44FSQUT.js").then((m) => m.UploadReportComponent),
         title: "dev.uploadReport._title"
       }
     ]
@@ -8577,4 +8577,4 @@ var appConfig = {
 
 // src/main.ts
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# sourceMappingURL=main-FWERCJN7.js.map
+//# sourceMappingURL=main-YW7RYPAM.js.map

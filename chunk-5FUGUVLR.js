@@ -88,7 +88,7 @@ import {
 } from "./chunk-SRLJJNDG.js";
 
 // src/app/components/settings-user/settings-user.component.ts
-var SettingsUserComponent_Conditional_4_Defer_24_DepsFn = () => [import("./chunk-A7GYGBPD.js").then((m) => m.DoormatsComponent), TranslatePipe];
+var SettingsUserComponent_Conditional_4_Defer_24_DepsFn = () => [import("./chunk-R55TVBTY.js").then((m) => m.DoormatsComponent), TranslatePipe];
 var _c0 = () => ({ width: "50vw" });
 var _c1 = () => ({ "1199px": "75vw", "575": "90vw" });
 var _c2 = () => ({ showPreview: true });
@@ -790,7 +790,7 @@ var SettingsUserComponent = class _SettingsUserComponent {
   }, dependencies: () => [CommonModule, NgTemplateOutlet, FormsModule, NgControlStatus, NgModel, ButtonModule, Button, PrimeTemplate, CheckboxModule, Checkbox, DialogModule, Dialog, SelectButtonModule, SelectButton, SelectModule, Select, ToggleButtonModule, ToggleButton, TooltipModule, Tooltip, TranslatePipe], encapsulation: 2, changeDetection: 0 });
 };
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(SettingsUserComponent, () => [import("./chunk-A7GYGBPD.js").then((m) => m.DoormatsComponent)], (DoormatsComponent) => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadataAsync(SettingsUserComponent, () => [import("./chunk-R55TVBTY.js").then((m) => m.DoormatsComponent)], (DoormatsComponent) => {
     setClassMetadata(SettingsUserComponent, [{
       type: Component,
       args: [{ selector: "aida-settings-user", imports: [
@@ -1012,4 +1012,4 @@ var SettingsUserComponent = class _SettingsUserComponent {
 export {
   SettingsUserComponent
 };
-//# sourceMappingURL=chunk-PBEXBZFD.js.map
+//# sourceMappingURL=chunk-5FUGUVLR.js.map

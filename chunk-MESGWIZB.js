@@ -3,7 +3,7 @@ import {
 } from "./chunk-WLG6GTW7.js";
 import {
   SettingsUserComponent
-} from "./chunk-PBEXBZFD.js";
+} from "./chunk-5FUGUVLR.js";
 import {
   Menu,
   MenuModule
@@ -4564,7 +4564,7 @@ var DOORMATS = {
   refLinks: { path: AidaLinks.StandaloneLinkReports, titleKey: "linkReports._title", descriptionKey: "linkReports.description", hideInProd: true },
   //Dev
   monitoring: { path: AidaLinks.DevMonitoring, titleKey: "dev.monitoring._title", descriptionKey: "dev.monitoring.description" },
-  upload: { path: AidaLinks.DevUpload, titleKey: "dev.upload._title", descriptionKey: "dev.upload.description" },
+  upload: { path: AidaLinks.DevUpload, titleKey: "dev.uploadReport._title", descriptionKey: "dev.uploadReport.description" },
   colors: { path: AidaLinks.DevColours, titleKey: "dev.colors._title", descriptionKey: "dev.colors.description" },
   patterns: { path: AidaLinks.DevPatterns, titleKey: "dev.patterns._title", descriptionKey: "dev.patterns.description" },
   prompts: { path: AidaLinks.DevPrompts, titleKey: "dev.prompts._title", descriptionKey: "dev.prompts.description", hideInProd: true },
@@ -4766,4 +4766,4 @@ export {
   SetupProjectComponent,
   MenuProjectComponent
 };
-//# sourceMappingURL=chunk-VRV6WCRY.js.map
+//# sourceMappingURL=chunk-MESGWIZB.js.map

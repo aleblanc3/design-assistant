@@ -3,7 +3,7 @@ import {
 } from "./chunk-LGAUUEMI.js";
 import {
   SettingsUserComponent
-} from "./chunk-PBEXBZFD.js";
+} from "./chunk-5FUGUVLR.js";
 import {
   Menu,
   MenuModule
@@ -846,4 +846,4 @@ var CompareSelectComponent = class _CompareSelectComponent {
 export {
   CompareSelectComponent
 };
-//# sourceMappingURL=chunk-V6KTFH4P.js.map
+//# sourceMappingURL=chunk-D62BCSEN.js.map
