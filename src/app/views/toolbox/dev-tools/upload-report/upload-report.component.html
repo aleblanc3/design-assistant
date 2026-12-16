@@ -53,7 +53,7 @@
       } @else if (reportType() === 'vanities') {
         <p class="text-xl">{{ 'dev.uploadReport.summary.vanities' | translate: { destinations: vanities().length, total: vanityCount() } }}</p>
       } @else if (loading()) {
-        <i class="pi pi-spinner pi-spin text-2xl text-primary"></i>
+        <i class="pi pi-spinner pi-spin text-2xl text-primary align-self-center"></i>
       }
       <!-- Buttons -->
       <div class="flex justify-content-end gap-2">
