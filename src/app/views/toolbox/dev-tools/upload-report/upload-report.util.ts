@@ -30,11 +30,11 @@ export interface VanityEntry {
  ***** REPORT CONFIGURATION *****
  ********************************/
 
-/** Columns required for detecting report types */
+/** Columns required for detecting report types. If these change, make sure you update extraction fxn too! */
 const REQUIRED_COLUMNS: Record<ReportType, string[]> = {
   noindex: ['Template', 'No index', 'Public path', 'Last Published date', 'Last Unpublished date'],
   visits: ['Title', 'Current status', 'URL', 'Visits'],
-  vanities: ['Vanity', 'Destination Page URL (Final)'],
+  vanities: ['Vanity URL', 'Destination link (Final)'],
 };
 
 /** Internal test and training sections that should NOT be crawled */
