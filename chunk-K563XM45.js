@@ -2818,7 +2818,7 @@ function extractNoindexPages(rows) {
     const published = toTime(row["Last Published date"]);
     const unpublished = toTime(row["Last Unpublished date"]);
     const status = unpublished !== void 0 && (published === void 0 || unpublished > published) ? "unpublished" : published === void 0 ? "unknown" : "live";
-    pages.set(url, { url, lang: getUrlLang(url), status, lastModified: toLastmod(row["Last Published date"]) });
+    pages.set(url, { url, lang: getUrlLang(url), status, lastModified: toLastmod(row["Last Published date"]) ?? toLastmod(row["Last Modified date"]) });
   }
   return [...pages.values()];
 }
@@ -2836,8 +2836,8 @@ function extractVisits(rows) {
 function extractVanities(rows) {
   const map = /* @__PURE__ */ new Map();
   for (const row of rows) {
-    const vanity = row["Vanity"]?.trim();
-    const destination = row["Destination Page URL (Final)"]?.trim().split("?")[0];
+    const vanity = row["Vanity URL"]?.trim();
+    const destination = row["Destination link (Final)"]?.trim().split("?")[0];
     if (!vanity || !destination)
       continue;
     map.set(destination, [...map.get(destination) ?? [], vanity]);
@@ -3328,7 +3328,7 @@ var UploadReportComponent = class _UploadReportComponent {
     if (rf & 2) {
       \u0275\u0275queryAdvance();
     }
-  }, decls: 40, vars: 31, consts: [["fileUploadRef", ""], ["header", ""], ["content", ""], ["file", ""], ["empty", ""], ["body", ""], ["id", "wb-cont"], [1, "flex", "flex-column", "gap-2"], ["accept", ".csv", "mode", "advanced", "name", "csv[]", "styleClass", "border-none", 3, "uploadHandler", "auto", "customUpload", "maxFileSize"], [1, "flex", "flex-column", "gap-2", "mx-3", "mt-1"], ["icon", "pi pi-times", "severity", "error"], [1, "text-xl"], [1, "pi", "pi-spinner", "pi-spin", "text-2xl", "text-primary"], [1, "flex", "justify-content-end", "gap-2"], ["icon", "pi pi-send", "severity", "primary", 3, "onClick", "disabled", "label", "loading"], ["icon", "pi pi-check-circle", "severity", "success"], [1, "text-2xl", "my-0"], ["icon", "pi pi-exclamation-triangle", "severity", "warn"], ["size", "small", "stripedRows", "", 3, "loading", "value"], [1, "flex", "flex-column", "align-items-center", "justify-content-center", "p-3", "border-solid", "border-round", "surface-border", "surface-100"], [1, "pi", "pi-file-excel", "text-blue-500", "text-2xl", "mr-1"], ["role", "button", "tabindex", "0", 1, "flex", "flex-column", "align-items-center", "justify-content-center", "p-3", "border-dashed", "border-round", "surface-border", "surface-100", "hover:surface-200", "hover:border-primary", "transition-colors", "transition-duration-500", "cursor-pointer", 3, "click", "keydown"], [1, "pi", "pi-upload", "border-2", "border-circle", "surface-border", "p-4", "text-5xl", "text-color-secondary"], [1, "m-0", "mt-3", "text-xl"], ["rel", "noopener", "target", "_blank", 3, "href"], [1, "pi", "pi-minus", "text-xl", "text-gray-400"]], template: function UploadReportComponent_Template(rf, ctx) {
+  }, decls: 40, vars: 31, consts: [["fileUploadRef", ""], ["header", ""], ["content", ""], ["file", ""], ["empty", ""], ["body", ""], ["id", "wb-cont"], [1, "flex", "flex-column", "gap-2"], ["accept", ".csv", "mode", "advanced", "name", "csv[]", "styleClass", "border-none", 3, "uploadHandler", "auto", "customUpload", "maxFileSize"], [1, "flex", "flex-column", "gap-2", "mx-3", "mt-1"], ["icon", "pi pi-times", "severity", "error"], [1, "text-xl"], [1, "pi", "pi-spinner", "pi-spin", "text-2xl", "text-primary", "align-self-center"], [1, "flex", "justify-content-end", "gap-2"], ["icon", "pi pi-send", "severity", "primary", 3, "onClick", "disabled", "label", "loading"], ["icon", "pi pi-check-circle", "severity", "success"], [1, "text-2xl", "my-0"], ["icon", "pi pi-exclamation-triangle", "severity", "warn"], ["size", "small", "stripedRows", "", 3, "loading", "value"], [1, "flex", "flex-column", "align-items-center", "justify-content-center", "p-3", "border-solid", "border-round", "surface-border", "surface-100"], [1, "pi", "pi-file-excel", "text-blue-500", "text-2xl", "mr-1"], ["role", "button", "tabindex", "0", 1, "flex", "flex-column", "align-items-center", "justify-content-center", "p-3", "border-dashed", "border-round", "surface-border", "surface-100", "hover:surface-200", "hover:border-primary", "transition-colors", "transition-duration-500", "cursor-pointer", 3, "click", "keydown"], [1, "pi", "pi-upload", "border-2", "border-circle", "surface-border", "p-4", "text-5xl", "text-color-secondary"], [1, "m-0", "mt-3", "text-xl"], ["rel", "noopener", "target", "_blank", 3, "href"], [1, "pi", "pi-minus", "text-xl", "text-gray-400"]], template: function UploadReportComponent_Template(rf, ctx) {
     if (rf & 1) {
       \u0275\u0275elementStart(0, "h1", 6);
       \u0275\u0275text(1);
@@ -3451,7 +3451,7 @@ var UploadReportComponent = class _UploadReportComponent {
       } @else if (reportType() === 'vanities') {\r
         <p class="text-xl">{{ 'dev.uploadReport.summary.vanities' | translate: { destinations: vanities().length, total: vanityCount() } }}</p>\r
       } @else if (loading()) {\r
-        <i class="pi pi-spinner pi-spin text-2xl text-primary"></i>\r
+        <i class="pi pi-spinner pi-spin text-2xl text-primary align-self-center"></i>\r
       }\r
       <!-- Buttons -->\r
       <div class="flex justify-content-end gap-2">\r
@@ -3516,4 +3516,4 @@ var UploadReportComponent = class _UploadReportComponent {
 export {
   UploadReportComponent
 };
-//# sourceMappingURL=chunk-4BNRIBC5.js.map
+//# sourceMappingURL=chunk-K563XM45.js.map
