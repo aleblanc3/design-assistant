@@ -160,8 +160,8 @@ export function extractVisits(rows: Record<string, string>[]): VisitEntry[] {
 export function extractVanities(rows: Record<string, string>[]): VanityEntry[] {
   const map = new Map<string, string[]>();
   for (const row of rows) {
-    const vanity = row['Vanity']?.trim();
-    const destination = row['Destination Page URL (Final)']?.trim().split('?')[0];
+    const vanity = row['Vanity URL']?.trim();
+    const destination = row['Destination link (Final)']?.trim().split('?')[0];
     if (!vanity || !destination) continue;
     map.set(destination, [...(map.get(destination) ?? []), vanity]);
   }
