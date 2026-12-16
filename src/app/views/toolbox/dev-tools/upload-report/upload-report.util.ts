@@ -33,7 +33,7 @@ export interface VanityEntry {
 /** Columns required for detecting report types. If these change, make sure you update extraction fxn too! */
 const REQUIRED_COLUMNS: Record<ReportType, string[]> = {
   noindex: ['Template', 'No index', 'Public path', 'Last Published date', 'Last Unpublished date'],
-  visits: ['Title', 'Current status', 'URL', 'Visits'],
+  visits: ['Title', 'Page status', 'URL', 'Visits'],
   vanities: ['Vanity URL', 'Destination link (Final)'],
 };
 
@@ -149,7 +149,8 @@ export function extractVisits(rows: Record<string, string>[]): VisitEntry[] {
   const entries: VisitEntry[] = [];
   for (const row of rows) {
     const url = row['URL']?.trim();
-    if (!url || row['Current status']?.trim().toLowerCase() !== 'live') continue;
+    const statuses = (row['Page status'] ?? '').split(',').map((s) => s.trim().toLowerCase());
+    if (!url || !statuses.includes('live')) continue;
     const visits = parseInt((row['Visits'] ?? '').replace(/,/g, ''), 10);
     entries.push({ url, title: row['Title']?.trim() ?? '', visits: Number.isNaN(visits) ? 0 : visits });
   }
