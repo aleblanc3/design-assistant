@@ -138,7 +138,7 @@ export function extractNoindexPages(rows: Record<string, string>[]): NoindexPage
     const unpublished = toTime(row['Last Unpublished date']);
     const status: LiveStatus = unpublished !== undefined && (published === undefined || unpublished > published) ? 'unpublished' : published === undefined ? 'unknown' : 'live';
 
-    pages.set(url, { url, lang: getUrlLang(url), status, lastModified: toLastmod(row['Last Published date']) });
+    pages.set(url, { url, lang: getUrlLang(url), status, lastModified: toLastmod(row['Last Published date']) ?? toLastmod(row['Last Modified date']) });
   }
 
   return [...pages.values()];
