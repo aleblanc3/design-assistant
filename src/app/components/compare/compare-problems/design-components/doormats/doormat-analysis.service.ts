@@ -12,6 +12,7 @@ import { ProjectCacheService } from '../../../../../services/project-cache.servi
 import { ProjectStateService } from '../../../../../services/project-state.service';
 import { DoormatService } from './doormat.service';
 
+import { getPromptTaskText } from '../../../../../common/prompts/prompt.util';
 import { extractIntroductionParagraphs } from '../../../../../utilities/html/extract-introduction.util';
 import { hashString } from '../../../../../utilities/html/hash.util';
 import { generatePath, generateUrl } from '../../../../../utilities/html/link.util';
@@ -22,9 +23,8 @@ import { DoormatAnalysis, DoormatFinding, DoormatSeverity, DoormatSummary, getDo
 import { DoormatIssuesReport, DoormatIssueTranslationData, SourceVersion } from '../../../../../common/data.model';
 import { ChatMessage, ProblemPromptKey } from '../../../../../common/prompts/prompt.model';
 
-import { ProblemPrompts } from '../../../../../common/prompts/problems.prompts';
-import { getPromptTaskText } from '../../../../../common/prompts/prompt.util';
 import { environment } from '../../../../../../environments/environment';
+import { ProblemPrompts } from '../../../../../common/prompts/problems.prompts';
 
 interface DoormatTaxonomyCategory {
   id?: unknown;
@@ -79,6 +79,18 @@ interface DoormatSectionAnalysisResult {
   responseText: string;
   model?: string;
   failedSectionIndexes: number[];
+}
+
+export interface DoormatAnalysisPromptPreviewSection {
+  sectionIndex: number;
+  sectionTitle: string;
+  doormatCount: number;
+  payload: Record<string, unknown>;
+}
+
+export interface DoormatAnalysisPromptPreview {
+  systemPrompt: string;
+  sections: DoormatAnalysisPromptPreviewSection[];
 }
 
 export type DoormatFrenchTranslationStatus = 'idle' | 'pending' | 'complete' | 'failed';
@@ -233,20 +245,9 @@ export class DoormatAnalysisService {
     const assets = await this.loadAssets();
     const payload = await this.buildPayload(localAnalysis, pageUrl, false, sourceVersion);
     const liveMetadataPayload = sourceVersion && sourceVersion !== 'live' ? await this.buildPayload(localAnalysis, pageUrl) : payload;
-    const prompt = ProblemPrompts[ProblemPromptKey.DoormatIssues];
-    const systemPrompt = [
-      this.stripPromptFrontmatter(getPromptTaskText(prompt.task)),
-      this.buildCompactModelIssueContract(assets.taxonomy),
-      '## Required output schema',
-      prompt.jsonSchema ?? '{}',
-      '## Runtime issue ownership',
-      `These issues are calculated locally. Do not return them in section_issues or doormat issues: ${[...LOCALLY_DERIVED_ISSUE_IDS].join(', ')}. Continue returning all required classifications and assessments used to derive them.`,
-      '## Report language',
-      'Return model-authored issue descriptions, evidence, recommendations, classification reasons, and assessment explanations in English. The Canadian French report is created and stored separately.',
-      this.buildJsonOnlyInstruction(),
-    ].join('\n\n');
+    const systemPrompt = this.buildAnalysisSystemPrompt(assets.taxonomy);
     const sectionAnalysis = await this.requestModelAnalysisBySection(systemPrompt, payload, localAnalysis, assets.taxonomy, preferredModel);
-    let responseText = sectionAnalysis.responseText;
+    const responseText = sectionAnalysis.responseText;
     if (!responseText) {
       const fallbackFindings = await this.applyDestinationMetadata(
         this.suppressGeneratedPlaceholderContentGaps(
@@ -510,6 +511,34 @@ export class DoormatAnalysisService {
     };
   }
 
+  async buildPromptPreview(sourceHtml: string, pageUrl?: string): Promise<DoormatAnalysisPromptPreview | null> {
+    const analysis = this.doormatService.analyze(sourceHtml);
+    if (!analysis?.summaries.length) return null;
+
+    await this.enrichOppositeLanguageLengths(analysis, sourceHtml, pageUrl ? generatePath(pageUrl) : '', pageUrl);
+    const assets = await this.loadAssets();
+    const payload = await this.buildPayload(analysis, pageUrl);
+    const sectionIndexes = [...new Set(analysis.summaries.map((summary) => summary.sectionIndex))].sort((left, right) => left - right);
+
+    return {
+      systemPrompt: this.buildAnalysisSystemPrompt(assets.taxonomy),
+      sections: sectionIndexes.map((sectionIndex) => {
+        const summaries = analysis.summaries.filter((summary) => summary.sectionIndex === sectionIndex);
+        return {
+          sectionIndex,
+          sectionTitle: summaries[0]?.sectionTitle ?? '',
+          doormatCount: summaries.length,
+          payload: this.buildSectionAnalysisPayload(payload, sectionIndex, assets.taxonomy),
+        };
+      }),
+    };
+  }
+
+  async buildSystemPromptPreview(): Promise<string> {
+    const assets = await this.loadAssets();
+    return this.buildAnalysisSystemPrompt(assets.taxonomy);
+  }
+
   async buildDestinationRewriteContext(href: string, pageUrl?: string, sourceVersion?: SourceVersion): Promise<Record<string, unknown> | null> {
     const context = await this.getDestinationContext(href, pageUrl, sourceVersion);
     return context ? { ...context } : null;
@@ -604,6 +633,21 @@ export class DoormatAnalysisService {
     }
     contract['allowed_issue_categories'] = allowedIssueCategories;
     return `## Compact model-owned issue contract\n${JSON.stringify(contract)}`;
+  }
+
+  private buildAnalysisSystemPrompt(taxonomy: DoormatTaxonomy): string {
+    const prompt = ProblemPrompts[ProblemPromptKey.DoormatIssues];
+    return [
+      this.stripPromptFrontmatter(getPromptTaskText(prompt.task)),
+      this.buildCompactModelIssueContract(taxonomy),
+      '## Required output schema',
+      prompt.jsonSchema ?? '{}',
+      '## Runtime issue ownership',
+      `These issues are calculated locally. Do not return them in section_issues or doormat issues: ${[...LOCALLY_DERIVED_ISSUE_IDS].join(', ')}. Continue returning all required classifications and assessments used to derive them.`,
+      '## Report language',
+      'Return model-authored issue descriptions, evidence, recommendations, classification reasons, and assessment explanations in English. The Canadian French report is created and stored separately.',
+      this.buildJsonOnlyInstruction(),
+    ].join('\n\n');
   }
 
   private buildIssueResponseFormat(taxonomy: DoormatTaxonomy): Record<string, unknown> {

@@ -22,6 +22,11 @@ import { TabsModule } from 'primeng/tabs';
 import { TextareaModule } from 'primeng/textarea';
 
 import { AlertContextService } from '../../../../components/compare/compare-problems/design-components/alerts/alert-context.service';
+import {
+  DoormatAnalysisPromptPreview,
+  DoormatAnalysisPromptPreviewSection,
+  DoormatAnalysisService,
+} from '../../../../components/compare/compare-problems/design-components/doormats/doormat-analysis.service';
 import { OpenRouterResponse, OpenRouterService } from '../../../../services/ai/openrouter.service';
 import { AiPromptService } from '../../../../services/ai/prompt.service';
 import { FetchService } from '../../../../services/fetch.service';
@@ -31,6 +36,7 @@ import { StyleCardService } from '../../../../services/style-card.service';
 import { UserSettingsService } from '../../../../services/user-settings.service';
 import { CompareService } from '../../../tasks/compare-versions/compare-versions.service';
 
+import { getPromptTaskText } from '../../../../common/prompts/prompt.util';
 import { stringToDoc } from '../../../../utilities/html/extract-content.util';
 
 import {
@@ -55,7 +61,6 @@ import { ProblemPrompts } from '../../../../common/prompts/problems.prompts';
 import { OutputFragment, RoleFragment, RubricFragment } from '../../../../common/prompts/shared.prompts';
 import { SkillPrompts } from '../../../../common/prompts/skills.prompts';
 import { ToolsPrompts } from '../../../../common/prompts/tools.prompts';
-import { getPromptTaskText } from '../../../../common/prompts/prompt.util';
 
 interface PromptEntry {
   enumKey: string;
@@ -166,6 +171,11 @@ interface PromptPipelineOption {
       overflow-x: hidden;
     }
 
+    pre.prompt-preview-sized {
+      max-height: 32rem;
+      overflow-y: auto;
+    }
+
     .prompt-content-sized {
       field-sizing: content;
       min-height: 24rem;
@@ -221,6 +231,7 @@ export class PromptEditorComponent {
   private readonly compareService = inject(CompareService);
   private readonly aiPromptService = inject(AiPromptService);
   private readonly alertContextService = inject(AlertContextService);
+  private readonly doormatAnalysisService = inject(DoormatAnalysisService);
 
   constructor() {
     effect(() => {
@@ -233,6 +244,9 @@ export class PromptEditorComponent {
         this.selectedPromptTab.set(tab);
       }
       this.updateDiff();
+    });
+    effect(() => {
+      if (this.selectedPromptIsDoormatIssues()) void this.loadDoormatIssuesSystemPrompt();
     });
   }
 
@@ -415,55 +429,55 @@ export class PromptEditorComponent {
   tabs: TabConfig[] = [
     { title: marker('aiPrompt.shared._title'), description: marker('aiPrompt.shared._description'), value: 0, fragments: this.fragments, tool: 'Shared', original: this.rebuildSharedFile() },
     {
-      title: marker('aiPrompt.skills._title'),
-      description: marker('aiPrompt.skills._description'),
+      title: marker('aiPrompt.problems._title'),
+      description: marker('aiPrompt.problems._description'),
       value: 1,
-      prompts: this.skillsPrompts,
-      tool: 'Skills',
-      original: this.rebuildPromptFile('Skills', this.skillsPrompts),
-    },
-    {
-      title: marker('aiPrompt.tools._title'),
-      description: marker('aiPrompt.tools._description'),
-      value: 2,
-      prompts: this.toolsPrompts,
-      tool: 'Tools',
-      original: this.rebuildPromptFile('Tools', this.toolsPrompts),
+      prompts: this.problemPrompts,
+      tool: 'Problem',
+      original: this.rebuildPromptFile('Problem', this.problemPrompts),
     },
     {
       title: marker('aiPrompt.page._title'),
       description: marker('aiPrompt.page._description'),
-      value: 3,
+      value: 2,
       prompts: this.pagePrompts,
       tool: 'Page',
       original: this.rebuildPromptFile('Page', this.pagePrompts),
     },
     {
-      title: marker('aiPrompt.problems._title'),
-      description: marker('aiPrompt.problems._description'),
-      value: 4,
-      prompts: this.problemPrompts,
-      tool: 'Problem',
-      original: this.rebuildPromptFile('Problem', this.problemPrompts),
+      title: marker('aiPrompt.skills._title'),
+      description: marker('aiPrompt.skills._description'),
+      value: 3,
+      prompts: this.skillsPrompts,
+      tool: 'Skills',
+      original: this.rebuildPromptFile('Skills', this.skillsPrompts),
     },
-
     {
       title: marker('aiPrompt.examples._title'),
       description: marker('aiPrompt.examples._description'),
-      value: 5,
+      value: 4,
       exampleSets: this.exampleSets,
       tool: 'Examples',
       original: '',
+    },
+    {
+      title: marker('aiPrompt.tools._title'),
+      description: marker('aiPrompt.tools._description'),
+      value: 5,
+      prompts: this.toolsPrompts,
+      tool: 'Tools',
+      original: this.rebuildPromptFile('Tools', this.toolsPrompts),
     },
   ];
 
   // Dropdown
   protected readonly promptGroups = [
+    { label: 'aiPrompt.problems._title', items: this.problemPrompts },
+    { label: 'aiPrompt.page._title', items: this.pagePrompts },
+    { label: 'aiPrompt.skills._title', items: this.skillsPrompts },
     {
-      label: 'aiPrompt.alerts._title',
+      label: 'aiPrompt.examples._title',
       items: [
-        ...this.problemPrompts.filter((prompt) => prompt.enumKey === 'AlertsProblems'),
-        ...this.pagePrompts.filter((prompt) => prompt.enumKey === 'AlertRewrite'),
         {
           enumKey: 'AlertExamples',
           translationKey: 'aiPrompt.page.alertExamples',
@@ -472,8 +486,6 @@ export class PromptEditorComponent {
       ],
     },
     { label: 'aiPrompt.tools._title', items: this.toolsPrompts },
-    { label: 'aiPrompt.skills._title', items: this.skillsPrompts },
-    { label: 'aiPrompt.page._title', items: this.pagePrompts.filter((prompt) => prompt.enumKey !== 'AlertRewrite') },
   ];
   protected readonly selectedPrompt = signal<PreviewEntry | undefined>(this.pagePrompts.find((prompt) => prompt.enumKey === 'AlertRewrite'));
   protected readonly selectedPromptIsAlertRewritePipeline = computed(() => {
@@ -485,6 +497,8 @@ export class PromptEditorComponent {
     return !!selected && this.isAlertRewriteExamples(selected);
   });
   protected readonly selectedPromptIsAlertProblems = computed(() => this.selectedPrompt()?.enumKey === 'AlertsProblems');
+  protected readonly selectedPromptIsDoormatIssues = computed(() => this.selectedPrompt()?.enumKey === 'DoormatIssues');
+  protected readonly selectedPromptIsDoormatRewrite = computed(() => this.selectedPrompt()?.enumKey === 'Doormats');
 
   protected isLongProblemPrompt(enumKey: string): boolean {
     return enumKey === 'AlertsProblems' || enumKey === 'DoormatIssues' || enumKey === 'Doormats';
@@ -892,6 +906,30 @@ export class PromptEditorComponent {
   protected readonly alertProblemsTestLoading = signal(false);
   protected readonly alertProblemsTestError = signal<string | null>(null);
   protected readonly alertProblemsTestPayloadInvalid = signal(false);
+  protected doormatIssuesTestUrl = '';
+  protected readonly doormatIssuesTestLoading = signal(false);
+  protected readonly doormatIssuesTestError = signal<string | null>(null);
+  protected readonly doormatIssuesSystemPrompt = signal('');
+  protected readonly doormatIssuesSystemPromptLoading = signal(false);
+  protected readonly doormatIssuesSystemPromptError = signal<string | null>(null);
+  protected readonly doormatIssuesPromptPreview = signal<DoormatAnalysisPromptPreview | null>(null);
+  protected readonly selectedDoormatIssuesSectionIndex = signal<number | null>(null);
+  protected readonly selectedDoormatIssuesSection = computed<DoormatAnalysisPromptPreviewSection | null>(() => {
+    const preview = this.doormatIssuesPromptPreview();
+    const sectionIndex = this.selectedDoormatIssuesSectionIndex();
+    return preview?.sections.find((section) => section.sectionIndex === sectionIndex) ?? preview?.sections[0] ?? null;
+  });
+  protected readonly doormatIssuesSectionOptions = computed(() => {
+    this.translate.currentLang();
+    return (this.doormatIssuesPromptPreview()?.sections ?? []).map((section) => ({
+      value: section.sectionIndex,
+      label: this.translate.instant('dev.prompts.preview.doormatIssues.sectionOption', {
+        number: section.sectionIndex,
+        title: section.sectionTitle,
+        count: section.doormatCount,
+      }),
+    }));
+  });
   response: OpenRouterResponse | null = null;
   result = '';
 
@@ -902,6 +940,57 @@ export class PromptEditorComponent {
     this.alertProblemsTestPayloadInvalid.set(false);
     this.response = null;
     this.result = '';
+  }
+
+  protected onDoormatIssuesTestUrlChange(url: string) {
+    this.doormatIssuesTestUrl = url;
+    this.doormatIssuesTestError.set(null);
+    this.doormatIssuesPromptPreview.set(null);
+    this.selectedDoormatIssuesSectionIndex.set(null);
+    this.response = null;
+    this.result = '';
+  }
+
+  private async loadDoormatIssuesSystemPrompt() {
+    if (this.doormatIssuesSystemPrompt() || this.doormatIssuesSystemPromptLoading()) return;
+    this.doormatIssuesSystemPromptLoading.set(true);
+    this.doormatIssuesSystemPromptError.set(null);
+    try {
+      this.doormatIssuesSystemPrompt.set(await this.doormatAnalysisService.buildSystemPromptPreview());
+    } catch (error) {
+      this.doormatIssuesSystemPromptError.set(error instanceof Error ? error.message : String(error));
+    } finally {
+      this.doormatIssuesSystemPromptLoading.set(false);
+    }
+  }
+
+  protected async loadDoormatIssuesTestPage() {
+    const url = this.doormatIssuesTestUrl.trim();
+    this.doormatIssuesTestError.set(null);
+    this.doormatIssuesPromptPreview.set(null);
+    this.selectedDoormatIssuesSectionIndex.set(null);
+    this.response = null;
+    this.result = '';
+    if (!url) return;
+
+    this.doormatIssuesTestLoading.set(true);
+    try {
+      let doc: Document;
+      try {
+        doc = await this.fetchService.fetchContent(url, 'both', 3, 'none');
+      } catch {
+        doc = stringToDoc(await this.fetchService.fetchViaProxy(url));
+      }
+      const preview = await this.doormatAnalysisService.buildPromptPreview(doc.documentElement.outerHTML, url);
+      if (!preview?.sections.length) throw new Error(this.translate.instant('dev.prompts.preview.doormatIssues.noDoormats'));
+      this.doormatIssuesPromptPreview.set(preview);
+      this.doormatIssuesSystemPrompt.set(preview.systemPrompt);
+      this.selectedDoormatIssuesSectionIndex.set(preview.sections[0].sectionIndex);
+    } catch (error) {
+      this.doormatIssuesTestError.set(error instanceof Error ? error.message : String(error));
+    } finally {
+      this.doormatIssuesTestLoading.set(false);
+    }
   }
 
   protected async loadAlertProblemsTestPage() {
@@ -937,7 +1026,9 @@ export class PromptEditorComponent {
   }
 
   protected hasTestContent(): boolean {
-    return (this.selectedPromptIsAlertProblems() ? this.alertProblemsTestContent : this.description).trim().length > 0;
+    if (this.selectedPromptIsAlertProblems()) return this.alertProblemsTestContent.trim().length > 0;
+    if (this.selectedPromptIsDoormatIssues()) return !!this.doormatIssuesPromptPreview() && !!this.selectedDoormatIssuesSection();
+    return this.description.trim().length > 0;
   }
 
   private getTestContent(): string | null {
@@ -962,6 +1053,10 @@ export class PromptEditorComponent {
   }
 
   async testResponse() {
+    if (this.selectedPromptIsDoormatIssues()) {
+      this.response = await this.sendDoormatIssuesTestRequest();
+      return;
+    }
     const config = this.getSelectedPromptConfig();
     if (!config) return;
     const testContent = this.getTestContent();
@@ -969,11 +1064,30 @@ export class PromptEditorComponent {
     this.response = await this.openRouterService.sendToAI(config, testContent, this.compareService.selectedModel());
   }
   async testResult() {
+    if (this.selectedPromptIsDoormatIssues()) {
+      const response = await this.sendDoormatIssuesTestRequest();
+      this.result = response?.choices?.[0]?.message?.content ?? '';
+      return;
+    }
     const config = this.getSelectedPromptConfig();
     if (!config) return;
     const testContent = this.getTestContent();
     if (testContent === null) return;
     this.result = await this.openRouterService.getTextFromAI(config, testContent, this.compareService.selectedModel());
+  }
+
+  private async sendDoormatIssuesTestRequest(): Promise<OpenRouterResponse | null> {
+    const preview = this.doormatIssuesPromptPreview();
+    const section = this.selectedDoormatIssuesSection();
+    if (!preview || !section) return null;
+    return this.openRouterService.sendMessages(
+      [
+        { role: 'system', content: preview.systemPrompt },
+        { role: 'user', content: JSON.stringify(section.payload) },
+      ],
+      this.compareService.selectedModel(),
+      0,
+    );
   }
 
   // Rebuild prompt file

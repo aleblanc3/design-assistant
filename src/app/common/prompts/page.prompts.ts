@@ -11,7 +11,7 @@ export const PagePrompts: Record<PagePromptKey, PromptConfig> = {
     task: 'Rewrite the supplied alerts, using identified issues where available, preserving valid content and returning safe alert replacements.',
     rubric: [RubricKey.NoCommentary],
     output: OutputKey.Json,
-    available: true,
+    available: false,
     pipeline: {
       styleRulesBase: [
         'Keep edits proportionate. Resolve selected issues and use selected examples only as style guidance.',
@@ -258,7 +258,7 @@ follow the loaded resource.
 }`,
     rubric: [RubricKey.NoCommentary, RubricKey.PreserveHtmlStructure],
     output: OutputKey.Html,
-    available: true,
+    available: false,
   },
   [PagePromptKey.PlainLanguage]: {
     role: RoleKey.ContentDesigner,
