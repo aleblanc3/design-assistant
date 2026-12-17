@@ -17,7 +17,7 @@ import { ChatMessage, PagePromptKey } from '../../../../../common/prompts/prompt
 
 import { DoormatRewriteExamples } from '../../../../../common/prompts/doormat-rewrite.examples';
 import { PagePrompts } from '../../../../../common/prompts/page.prompts';
-import { CraTerminologyEntries, CraTerminologyInstructions } from '../../../../../common/prompts/cra-terminology.prompt';
+import { CraTerminologyEntries } from '../../../../../common/prompts/cra-terminology.prompt';
 import { findCraTerminologyViolations, getCanadaCaStylePromptRules, getMatchedCraTerminology, getPromptTaskText, resolveCraTerminologyEntries } from '../../../../../common/prompts/prompt.util';
 import { selectDoormatExamples } from './doormat-example-selector';
 import { cleanAllDoormatTrailingPunctuation, cleanDoormatElementTrailingPunctuation } from './doormat-punctuation';
@@ -117,11 +117,13 @@ export class DoormatRewriteOrchestratorService {
       .map((summary) => `${summary.linkText} ${summary.description}`)
       .join(' ');
     const protectedTerminology = getMatchedCraTerminology(affectedSourceText, terminologyEntries);
+    const promptConfig = PagePrompts[PagePromptKey.Doormats];
+    const pipeline = promptConfig.pipeline!;
     const terminologyInstruction = protectedTerminology.length
-      ? CraTerminologyInstructions.preserveAtomic.replace('{{terms}}', protectedTerminology.map((entry) => `"${entry.term}"`).join(', '))
+      ? pipeline.protectedTerminologyInstruction.replace('{{terms}}', protectedTerminology.map((entry) => `"${entry.term}"`).join(', '))
       : '';
-    const canadaCaStyleRules = `## Canada.ca style rules\n${getCanadaCaStylePromptRules().join('\n')}`;
-    const prompt = [getPromptTaskText(PagePrompts[PagePromptKey.Doormats].task), canadaCaStyleRules, terminologyInstruction].filter(Boolean).join('\n\n');
+    const canadaCaStyleRules = `${pipeline.canadaCaStyleHeading}\n${getCanadaCaStylePromptRules().join('\n')}`;
+    const prompt = [getPromptTaskText(promptConfig.task), canadaCaStyleRules, terminologyInstruction].filter(Boolean).join('\n\n');
     const examples =
       params.includeExamples === false
         ? []

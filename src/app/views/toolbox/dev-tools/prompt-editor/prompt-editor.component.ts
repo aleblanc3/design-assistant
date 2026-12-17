@@ -1107,9 +1107,9 @@ export class PromptEditorComponent {
       })
       .join('\n');
 
-    const isPagePrompts = tool === 'Page';
-    const configType = isPagePrompts ? 'PagePromptConfigs' : `Record<${tool}PromptKey, PromptConfig>`;
-    const configImport = isPagePrompts ? 'PagePromptConfigs' : 'PromptConfig';
+    const typedConfigName = tool === 'Page' || tool === 'Problem' ? `${tool}PromptConfigs` : null;
+    const configType = typedConfigName ?? `Record<${tool}PromptKey, PromptConfig>`;
+    const configImport = typedConfigName ?? 'PromptConfig';
     const imports = ['OutputKey', `${tool}PromptKey`, configImport, 'RoleKey', 'RubricKey'].sort();
     return `import { ${imports.join(', ')} } from './prompt.model';\n\nexport const ${tool}Prompts: ${configType} = {\n${updatedPrompts}\n};\n`;
   }

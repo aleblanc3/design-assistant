@@ -1,6 +1,6 @@
-import { OutputKey, PagePromptKey, PromptConfig, RoleKey, RubricKey } from './prompt.model';
+import { OutputKey, PagePromptConfigs, PagePromptKey, RoleKey, RubricKey } from './prompt.model';
 
-export const PagePrompts: Record<PagePromptKey, PromptConfig> = {
+export const PagePrompts: PagePromptConfigs = {
   [PagePromptKey.AlertRewrite]: {
     role: RoleKey.AlertRewrite,
     // Placeholder for the future PromptConfig migration. The working alert rewrite
@@ -259,6 +259,11 @@ follow the loaded resource.
     rubric: [RubricKey.NoCommentary, RubricKey.PreserveHtmlStructure],
     output: OutputKey.Html,
     available: false,
+    pipeline: {
+      canadaCaStyleHeading: '## Canada.ca style rules',
+      protectedTerminologyInstruction:
+        'If retained, keep these source expressions complete and unchanged; they may be removed with the ideas they name, but do not shorten or replace them: {{terms}}.',
+    },
   },
   [PagePromptKey.PlainLanguage]: {
     role: RoleKey.ContentDesigner,

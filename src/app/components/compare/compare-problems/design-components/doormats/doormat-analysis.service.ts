@@ -604,43 +604,34 @@ export class DoormatAnalysisService {
   }
 
   private buildCompactModelIssueContract(taxonomy: DoormatTaxonomy): string {
-    const compactCategoryKeys = ['id', 'label', 'group', 'severity', 'condition', 'recommendation', 'reporting', 'evidence_required', 'severity_override'];
+    const pipeline = ProblemPrompts[ProblemPromptKey.DoormatIssues].pipeline!;
     const allowedIssueCategories = (taxonomy.issue_categories ?? [])
       .map((category) => this.asRecord(category))
       .filter((category): category is Record<string, unknown> => !!category && !LOCALLY_DERIVED_ISSUE_IDS.has(this.cleanString(category['id'])))
-      .map((category) => Object.fromEntries(compactCategoryKeys.filter((key) => category[key] !== undefined).map((key) => [key, category[key]])));
-    const contractKeys = [
-      'evidence_style',
-      'runtime_editorial_evidence_overrides',
-      'required_per_doormat_issue_decisions',
-      'style_detection',
-      'destination_content_assessment',
-      'destination_link_relationship',
-      'style_inconsistency_reporting',
-      'link_name_style_reporting',
-    ];
+      .map((category) => Object.fromEntries(pipeline.compactCategoryKeys.filter((key) => category[key] !== undefined).map((key) => [key, category[key]])));
     const contract: Record<string, unknown> = {
-      instruction: 'This compact runtime contract is authoritative. Report only allowed_issue_categories. Complete the required per-doormat classification fields before reporting issues.',
+      instruction: pipeline.contractInstruction,
     };
-    for (const key of contractKeys) {
+    for (const key of pipeline.contractKeys) {
       if (taxonomy[key] !== undefined) contract[key] = taxonomy[key];
     }
     contract['allowed_issue_categories'] = allowedIssueCategories;
-    return `## Compact model-owned issue contract\n${JSON.stringify(contract)}`;
+    return `${pipeline.contractHeading}\n${JSON.stringify(contract)}`;
   }
 
   private buildAnalysisSystemPrompt(taxonomy: DoormatTaxonomy): string {
     const prompt = ProblemPrompts[ProblemPromptKey.DoormatIssues];
+    const pipeline = prompt.pipeline!;
     return [
       getPromptTaskText(prompt.task),
       this.buildCompactModelIssueContract(taxonomy),
-      '## Required output schema',
+      pipeline.outputSchemaHeading,
       prompt.jsonSchema ?? '{}',
-      '## Runtime issue ownership',
-      `These issues are calculated locally. Do not return them in section_issues or doormat issues: ${[...LOCALLY_DERIVED_ISSUE_IDS].join(', ')}. Continue returning all required classifications and assessments used to derive them.`,
-      '## Report language',
-      'Return model-authored issue descriptions, evidence, recommendations, classification reasons, and assessment explanations in English. The Canadian French report is created and stored separately.',
-      this.buildJsonOnlyInstruction(),
+      pipeline.issueOwnershipHeading,
+      pipeline.issueOwnershipInstruction.replace('{{issueIds}}', [...LOCALLY_DERIVED_ISSUE_IDS].join(', ')),
+      pipeline.reportLanguageHeading,
+      pipeline.reportLanguageInstruction,
+      pipeline.jsonOnlyInstructions.join('\n'),
     ].join('\n\n');
   }
 
@@ -673,20 +664,6 @@ export class DoormatAnalysisService {
       destination_content_assessment:
         'When intro elements are supplied, important_element_ids must include the best representative intro candidate. For every important element that is not covered, return exactly one gap_relevance_checks item. missing_important_element_ids must contain exactly the element IDs whose check passes every required content-gap gate.',
     };
-  }
-
-  private buildJsonOnlyInstruction(): string {
-    return [
-      '## Required JSON response',
-      'Return one valid JSON object and nothing else.',
-      'The first non-whitespace character must be { and the last non-whitespace character must be }.',
-      'Do not return Markdown, code fences, comments, explanations, or a schema description.',
-      'Use double-quoted JSON strings and no trailing commas.',
-      'Root keys required: section_issues and doormats.',
-      'Return section_issues: [] when there are no section-level issues.',
-      'Return exactly one doormats[] object for each input doormat index, even when that doormat has no issues.',
-      'Return issues: [] on a doormat when no model-owned issues apply to that doormat.',
-    ].join('\n');
   }
 
   private async buildPayload(analysis: DoormatAnalysis, pageUrl?: string, includeRichDestinationContext = false, sourceVersion?: SourceVersion): Promise<Record<string, unknown>> {

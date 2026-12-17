@@ -54,7 +54,7 @@ function markForTranslation() {
   marker('aiPrompt.craTerminology.terms.royalAssent');
 }
 
-export interface PromptConfig {
+export interface PromptConfig<TPipeline = unknown> {
   role: RoleKey; // Shared
   task: PromptTask; // Unique task
   rubric: RubricKey[]; // Shared
@@ -62,7 +62,7 @@ export interface PromptConfig {
   jsonSchema?: string; // Unique schema
   examples?: string; // reference to example set for additional prompt set-up
   available?: boolean; // Hides prompt in prod if not ready
-  pipeline?: AlertRewritePipelineConfig; // Optional workflow-specific prompt configuration
+  pipeline?: TPipeline; // Optional workflow-specific prompt configuration
 }
 
 export interface PromptTaskSection {
@@ -104,6 +104,37 @@ export interface AlertRewritePipelineConfig {
     fullSentenceLinksNeedLeadIn: readonly string[];
   };
 }
+
+export interface DoormatAnalysisPipelineConfig {
+  compactCategoryKeys: string[];
+  contractKeys: string[];
+  contractInstruction: string;
+  contractHeading: string;
+  outputSchemaHeading: string;
+  issueOwnershipHeading: string;
+  issueOwnershipInstruction: string;
+  reportLanguageHeading: string;
+  reportLanguageInstruction: string;
+  jsonOnlyInstructions: string[];
+}
+
+export interface DoormatRewritePipelineConfig {
+  canadaCaStyleHeading: string;
+  protectedTerminologyInstruction: string;
+}
+
+export type PagePromptConfigs = {
+  [PagePromptKey.AlertRewrite]: PromptConfig<AlertRewritePipelineConfig>;
+  [PagePromptKey.Doormats]: PromptConfig<DoormatRewritePipelineConfig>;
+  [PagePromptKey.Headings]: PromptConfig;
+  [PagePromptKey.PlainLanguage]: PromptConfig;
+  [PagePromptKey.Tense]: PromptConfig;
+};
+
+export type ProblemPromptConfigs = {
+  [ProblemPromptKey.AlertsProblems]: PromptConfig;
+  [ProblemPromptKey.DoormatIssues]: PromptConfig<DoormatAnalysisPipelineConfig>;
+};
 
 export interface AlertRewriteExample {
   id: string;

@@ -1,6 +1,6 @@
-import { OutputKey, ProblemPromptKey, PromptConfig, RoleKey } from './prompt.model';
+import { OutputKey, ProblemPromptConfigs, ProblemPromptKey, RoleKey } from './prompt.model';
 
-export const ProblemPrompts: Record<ProblemPromptKey, PromptConfig> = {
+export const ProblemPrompts: ProblemPromptConfigs = {
   [ProblemPromptKey.AlertsProblems]: {
     role: RoleKey.ContentDesigner,
     // Some exceptions are intentionally repeated in the category and output rules
@@ -622,5 +622,38 @@ contract or schema.`,
   }
 }`,
     available: false,
+    pipeline: {
+      compactCategoryKeys: ['id', 'label', 'group', 'severity', 'condition', 'recommendation', 'reporting', 'evidence_required', 'severity_override'],
+      contractKeys: [
+        'evidence_style',
+        'runtime_editorial_evidence_overrides',
+        'required_per_doormat_issue_decisions',
+        'style_detection',
+        'destination_content_assessment',
+        'destination_link_relationship',
+        'style_inconsistency_reporting',
+        'link_name_style_reporting',
+      ],
+      contractInstruction: 'This compact runtime contract is authoritative. Report only allowed_issue_categories. Complete the required per-doormat classification fields before reporting issues.',
+      contractHeading: '## Compact model-owned issue contract',
+      outputSchemaHeading: '## Required output schema',
+      issueOwnershipHeading: '## Runtime issue ownership',
+      issueOwnershipInstruction:
+        'These issues are calculated locally. Do not return them in section_issues or doormat issues: {{issueIds}}. Continue returning all required classifications and assessments used to derive them.',
+      reportLanguageHeading: '## Report language',
+      reportLanguageInstruction:
+        'Return model-authored issue descriptions, evidence, recommendations, classification reasons, and assessment explanations in English. The Canadian French report is created and stored separately.',
+      jsonOnlyInstructions: [
+        '## Required JSON response',
+        'Return one valid JSON object and nothing else.',
+        'The first non-whitespace character must be { and the last non-whitespace character must be }.',
+        'Do not return Markdown, code fences, comments, explanations, or a schema description.',
+        'Use double-quoted JSON strings and no trailing commas.',
+        'Root keys required: section_issues and doormats.',
+        'Return section_issues: [] when there are no section-level issues.',
+        'Return exactly one doormats[] object for each input doormat index, even when that doormat has no issues.',
+        'Return issues: [] on a doormat when no model-owned issues apply to that doormat.',
+      ],
+    },
   },
 };
