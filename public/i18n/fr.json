@@ -484,7 +484,6 @@
 	"dev.prompts.description": "Modifiez les messages-guides et ouvrez une demande de tirage pour fusionner les modifications avec AIDA",
 	"dev.prompts.description2": ". Utilisez cet outil lorsque vous devez modifier les réponses de l'IA. Toutes les modifications passeront par un processus d'examen avant d'être effectuées.",
 	"dev.prompts.doormatIssues.analysisInstructions": "Instructions d'analyse et de production de rapports",
-	"dev.prompts.doormatIssues.metadata": "Métadonnées du message-guide",
 	"dev.prompts.doormatIssues.precedence": "Priorité en cas de conflit",
 	"dev.prompts.doormatIssues.purpose": "Objectif et portée",
 	"dev.prompts.doormatRewrite.testUnavailable": "Cet aperçu présente le message-guide de réécriture des tuiles. La mise à l'essai générique n'est pas offerte, car une réécriture réelle nécessite également le HTML de la page, les problèmes sélectionnés, les données probantes des destinations, des exemples, les règles terminologiques et la validation d'exécution.",

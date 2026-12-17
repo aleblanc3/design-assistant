@@ -484,7 +484,6 @@
 	"dev.prompts.description": "Edit prompts and open a pull request to merge the changes with AIDA",
 	"dev.prompts.description2": ". Use this tool when you need to modify the AI responses. All changes will go through a review process before being applied.",
 	"dev.prompts.doormatIssues.analysisInstructions": "Analysis and reporting instructions",
-	"dev.prompts.doormatIssues.metadata": "Prompt metadata",
 	"dev.prompts.doormatIssues.precedence": "Conflict precedence",
 	"dev.prompts.doormatIssues.purpose": "Purpose and scope",
 	"dev.prompts.doormatRewrite.testUnavailable": "This preview shows the doormat rewrite prompt. Generic testing is unavailable because a real rewrite also requires page HTML, selected issues, destination evidence, examples, terminology rules and runtime validation.",

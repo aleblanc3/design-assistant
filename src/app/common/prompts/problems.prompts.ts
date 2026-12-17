@@ -152,14 +152,6 @@ Return issue reports only. Do not rewrite alert HTML.
     task: {
       sections: [
         {
-          key: 'metadata',
-          label: 'dev.prompts.doormatIssues.metadata',
-          content: `---
-name: topic-doormats-issues
-description: Analyze GCWeb topic doormats and report model-owned issues.
----`,
-        },
-        {
           key: 'purpose',
           label: 'dev.prompts.doormatIssues.purpose',
           content: `# Topic doormat issue analysis

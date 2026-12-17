@@ -888,7 +888,6 @@ export class PromptEditorComponent {
     marker('dev.prompts.alertRewrite.examplesNotIncluded');
     marker('dev.prompts.alertRewrite.testUnavailable');
     marker('dev.prompts.doormatIssues.analysisInstructions');
-    marker('dev.prompts.doormatIssues.metadata');
     marker('dev.prompts.doormatIssues.precedence');
     marker('dev.prompts.doormatIssues.purpose');
     marker('dev.prompts.examples.invalidJson');

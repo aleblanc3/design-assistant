@@ -603,12 +603,6 @@ export class DoormatAnalysisService {
     return this.assetsPromise;
   }
 
-  private stripPromptFrontmatter(value: string): string {
-    if (!value.startsWith('---')) return value.trim();
-    const end = value.indexOf('\n---', 3);
-    return end >= 0 ? value.slice(end + 4).trim() : value.trim();
-  }
-
   private buildCompactModelIssueContract(taxonomy: DoormatTaxonomy): string {
     const compactCategoryKeys = ['id', 'label', 'group', 'severity', 'condition', 'recommendation', 'reporting', 'evidence_required', 'severity_override'];
     const allowedIssueCategories = (taxonomy.issue_categories ?? [])
@@ -638,7 +632,7 @@ export class DoormatAnalysisService {
   private buildAnalysisSystemPrompt(taxonomy: DoormatTaxonomy): string {
     const prompt = ProblemPrompts[ProblemPromptKey.DoormatIssues];
     return [
-      this.stripPromptFrontmatter(getPromptTaskText(prompt.task)),
+      getPromptTaskText(prompt.task),
       this.buildCompactModelIssueContract(taxonomy),
       '## Required output schema',
       prompt.jsonSchema ?? '{}',
