@@ -125,15 +125,15 @@ export const routes: Routes = [
         title: 'addPages._title',
       },
       {
+        path: 'tasks',
+        loadComponent: () => import('./views/project/table-tasks/table-tasks.component').then((m) => m.TableTasksComponent),
+        title: 'tasks._title',
+      },
+      {
         path: 'ia-diagram',
         canActivate: [iaDiagramGuard],
         loadComponent: () => import('./views/tasks/ia-diagram/ia-diagram.component').then((m) => m.IaDiagramComponent),
         title: 'iaDiagram._title',
-      },
-      {
-        path: 'old-inventory',
-        loadComponent: () => import('./views/tasks/old-inventory/inventory.component').then((m) => m.InventoryComponent),
-        title: 'inventory._title',
       },
       {
         path: 'inventory',
@@ -242,9 +242,9 @@ export const routes: Routes = [
         title: 'scratchPad._title',
       },
       {
-        path: 'referring-links',
-        loadComponent: () => import('./views/toolbox/standalone-tools/referring-links/referring-links.component').then((m) => m.ReferringLinksComponent),
-        title: 'refLinks._title',
+        path: 'link-reports',
+        loadComponent: () => import('./views/toolbox/standalone-tools/link-reports/link-reports.component').then((m) => m.LinkReportsComponent),
+        title: 'linkReports._title',
       },
     ],
   },
@@ -283,6 +283,11 @@ export const routes: Routes = [
         path: 'prompt-backup-editor',
         loadComponent: () => import('./views/toolbox/dev-tools/prompt-editor-backup/prompt-editor.component').then((m) => m.PromptEditorBackupComponent),
         title: 'dev.prompts._title.backup',
+      },
+      {
+        path: 'upload-report',
+        loadComponent: () => import('./views/toolbox/dev-tools/upload-report/upload-report.component').then((m) => m.UploadReportComponent),
+        title: 'dev.uploadReport._title',
       },
     ],
   },

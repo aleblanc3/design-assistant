@@ -4,7 +4,7 @@ import { TranslateService } from '@ngx-translate/core';
 
 import { MessageService, TreeNode } from 'primeng/api';
 
-import { AirtableService } from '../../../services/data-sources/airtable.service';
+import { TasksService } from '../../../services/data-sources/tasks.service';
 import { UpdService } from '../../../services/data-sources/upd.service';
 import { VanityService } from '../../../services/data-sources/vanity.service';
 import { FetchService } from '../../../services/fetch.service';
@@ -14,7 +14,7 @@ import { StyleTreeNodeService } from '../../../services/style-treenode.service';
 import { GetChildPagesService } from '../by-children/get-child-urls.service';
 
 import { extractPageData, getBreadcrumb, getLinks } from '../../../utilities/html/extract-content.util';
-import { generatePath, generateUrl, getUrlLang } from '../../../utilities/html/link.util';
+import { generatePath, generateUrl, getUrlLang, normalizeUrl } from '../../../utilities/html/link.util';
 
 import { LangData, PageActions, PageTemplate } from '../../../common/data.model';
 
@@ -48,7 +48,7 @@ export class AddUrlsService {
   private readonly fetchService = inject(FetchService);
   private readonly projectState = inject(ProjectStateService);
   private readonly updService = inject(UpdService);
-  private readonly airtableService = inject(AirtableService);
+  private readonly tasksService = inject(TasksService);
   private readonly vanityService = inject(VanityService);
   private readonly projectStorageService = inject(ProjectStorageService);
   private readonly styleTreeNodeService = inject(StyleTreeNodeService);
@@ -109,8 +109,8 @@ export class AddUrlsService {
       .filter(Boolean)
       .map((line) => ({
         original: line,
-        normalized: this.normalizeUrl(line),
-        lang: this.detectUrlLanguage(this.normalizeUrl(line)),
+        normalized: normalizeUrl(line),
+        lang: getUrlLang(normalizeUrl(line)),
       }));
 
     // Step 2: Determine project language
@@ -145,58 +145,12 @@ export class AddUrlsService {
     return { parsedUrls, duplicates, invalidUrls, oppositeLangUrls };
   }
 
-  // Step 0: Normalize incomplete URLs
-  private normalizeUrl(input: string): string {
-    let url = input.trim().split(/[?#]/)[0];
-
-    // Fix domain
-    if (url.match('/content/canadasite')) {
-      url = url.replace('/content/canadasite', '');
-    }
-    if (!url.startsWith('http')) {
-      if (url.startsWith('/en') || url.startsWith('/fr')) {
-        url = 'https://www.canada.ca' + url;
-      } else if (url.startsWith('en') || url.startsWith('fr')) {
-        url = 'https://www.canada.ca/' + url;
-      } else if (url.startsWith('www')) {
-        url = 'https://' + url;
-      } else if (url.startsWith('canada.ca')) {
-        url = 'https://www.' + url;
-      }
-    } else if (url.startsWith('https://canada-preview.adobecqms.net/')) {
-      url = url.replace('https://canada-preview.adobecqms.net/', 'https://www.canada.ca/');
-    }
-
-    // Fix extension
-    if (!url.endsWith('.html') && !url.endsWith('/')) {
-      if (url.endsWith('/en') || url.endsWith('/fr')) {
-        url = url + '.html';
-      }
-      if ((url.includes('/en/') || url.includes('/fr/')) && !url.match(/\.[a-z]{2,4}$/i)) {
-        url = url + '.html';
-      }
-    }
-
-    return url;
-  }
-
-  // Step 0: Detect url language
-  private detectUrlLanguage(url: string): 'en' | 'fr' | null {
-    if (url.includes('/en/') || url.endsWith('/en.html')) {
-      return 'en';
-    }
-    if (url.includes('/fr/') || url.endsWith('/fr.html')) {
-      return 'fr';
-    }
-    return null;
-  }
-
   // Step 0: Detect project language
   private detectProjectLanguage(existingUrls: Set<string>, normalizedUrls: { normalized: string; lang: 'en' | 'fr' | null }[], currentLang: 'en' | 'fr'): 'en' | 'fr' {
     // Priority 1: If project has existing URLs, use their language
     if (existingUrls.size > 0) {
       const firstUrl = Array.from(existingUrls)[0];
-      const existingLang = this.detectUrlLanguage(firstUrl);
+      const existingLang = getUrlLang(firstUrl);
       if (existingLang) return existingLang;
     }
 
@@ -304,14 +258,16 @@ export class AddUrlsService {
 
   private readonly linkCache = new Map<string, string[]>();
 
+  /** Nodes added since the last task lookup, so tasks can be fetched in one batch */
+  private pendingTaskNodes: { node: TreeNode; enUrl?: string; frUrl?: string }[] = [];
+
   // Step 2: Add multiple URLs sequentially (concurrency can cause issues with Akamai rate limiting)
   private async addUrls(parent: string | null = null) {
     this.setUrlState({ isAdding: true });
     const urls = this.urlState().urlsToAdd;
     console.log(urls);
-    // Load UPD & Airtable data
+    // Load UPD & vanity URL data from JSON files
     await this.updService.fetchData();
-    await this.airtableService.fetchTasks();
     await this.vanityService.fetchData();
     this.setPreviousProjectData(this.projectState.cloneTree(this.projectState.getProjectTree()));
 
@@ -331,6 +287,8 @@ export class AddUrlsService {
         }));
       }
     }
+
+    await this.assignTasks();
 
     this.projectState.setProjectTree(this.projectState.getProjectTree());
     this.projectStorageService.rebuildParents(this.projectState.getProjectTree(), undefined);
@@ -519,10 +477,7 @@ export class AddUrlsService {
           en: this.updService.findVisitsByUrl(enUrl.replace('https://', '')),
           fr: this.updService.findVisitsByUrl(frUrl.replace('https://', '')),
         },
-        task: {
-          en: this.airtableService.findTaskNamesByUrl(enUrl, 'en'),
-          fr: this.airtableService.findTaskNamesByUrl(frUrl, 'fr'),
-        },
+        tasks: [],
         vanity: {
           en: this.vanityService.findVanitiesByDestination(enUrl),
           fr: this.vanityService.findVanitiesByDestination(frUrl),
@@ -561,7 +516,21 @@ export class AddUrlsService {
     } else {
       tree.push(node); // Root level
     }
+    this.pendingTaskNodes.push({ node, enUrl, frUrl });
     return true;
+  }
+
+  /** Step 2: Task asignment - looks up tasks for every node added since the last call, in batches of 100 */
+  private async assignTasks(): Promise<void> {
+    const pending = this.pendingTaskNodes;
+    this.pendingTaskNodes = [];
+    if (!pending.length) return;
+    try {
+      const results = await this.tasksService.getTasksForPairs(pending.map(({ enUrl, frUrl }) => ({ en: enUrl, fr: frUrl })));
+      pending.forEach(({ node }, i) => (node.data.tasks = results[i]));
+    } catch (error) {
+      console.warn('Task lookup failed; pages were added without tasks', error);
+    }
   }
 
   // Step 2: adding URL progress bar

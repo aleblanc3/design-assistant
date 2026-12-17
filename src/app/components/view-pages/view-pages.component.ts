@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { ButtonModule } from 'primeng/button';
+import { ButtonModule, ButtonSeverity } from 'primeng/button';
 import { DrawerModule } from 'primeng/drawer';
 import { TableModule } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
@@ -12,6 +12,7 @@ import { SettingsProjectComponent } from '../settings-project/settings-project.c
 
 import { ProjectCacheService } from '../../services/project-cache.service';
 import { ProjectStateService } from '../../services/project-state.service';
+import { TableTasksService } from '../../services/table-tasks.service';
 import { IaDiagramService } from '../../views/tasks/ia-diagram/ia-diagram.service';
 
 import { AidaLinks } from '../../common/aidaLinks.config';
@@ -26,6 +27,7 @@ export class ViewPagesComponent {
   private readonly projectState = inject(ProjectStateService);
   protected readonly projectCache = inject(ProjectCacheService);
   protected readonly iaDiagram = inject(IaDiagramService);
+  private readonly tableTasksService = inject(TableTasksService);
   protected readonly AidaLinks = AidaLinks;
 
   //Input
@@ -35,6 +37,11 @@ export class ViewPagesComponent {
   protected readonly inScopePageCount = computed(() => this.projectState.getProject().inScopePages);
   protected readonly outOfScopePageCount = computed(() => this.projectState.getProject().baselinePages - this.projectState.getProject().inScopePages);
   protected showUrls = false;
+  protected readonly incompleteTasks = computed<{ badge: string; severity: ButtonSeverity } | undefined>(() => {
+    const count = this.tableTasksService.tasksWithFewMissing();
+    if (count === null) return { badge: '?', severity: 'info' };
+    return count > 0 ? { badge: count.toString(), severity: 'danger' } : undefined;
+  });
 
   //URL drawer - Both languages
   protected readonly pairedPagesForTable = computed(() => this.projectState.getPairedPages(this.projectCache.selectedSource(), this.projectCache.selectedScope()));

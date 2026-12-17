@@ -2,6 +2,8 @@ import { UrlVersion } from '../../common/data.model';
 
 import { environment } from '../../../environments/environment';
 
+export const ORIGIN = 'https://www.canada.ca';
+
 /** Returns a relative path for the provided URL
  *
  *  Removes specific number of URL segments for different hosts:
@@ -43,6 +45,39 @@ export function normalizePath(path: string): string {
   return `${clean}.html`;
 }
 
+/** Cleans up URL inputs so we only get Canada.ca URLs */
+export function normalizeUrl(input: string): string {
+  let url = input.trim().split(/[?#]/)[0];
+
+  // Fix domain
+  url = url.replaceAll('/content/canadasite', '');
+  if (!url.startsWith('http')) {
+    if (url.startsWith('/en') || url.startsWith('/fr')) {
+      url = ORIGIN + url;
+    } else if (url.startsWith('en') || url.startsWith('fr')) {
+      url = ORIGIN + '/' + url;
+    } else if (url.startsWith('www')) {
+      url = 'https://' + url;
+    } else if (url.startsWith('canada.ca')) {
+      url = 'https://www.' + url;
+    }
+  } else if (url.startsWith('https://canada-preview.adobecqms.net/')) {
+    url = url.replace('https://canada-preview.adobecqms.net', ORIGIN);
+  }
+
+  // Fix extension
+  if (!url.endsWith('.html') && !url.endsWith('/')) {
+    if (url.endsWith('/en') || url.endsWith('/fr')) {
+      url = url + '.html';
+    }
+    if ((url.includes('/en/') || url.includes('/fr/')) && !url.match(/\.[a-z]{2,4}$/i)) {
+      url = url + '.html';
+    }
+  }
+
+  return url;
+}
+
 /** Generate a URL for a specific version:
  *
  ** live (Canada.ca)
@@ -62,7 +97,7 @@ export function generateUrl(path: string, version: UrlVersion = 'live', owner?: 
   const repoDomain = owner === 'cra-proto' ? 'https://cra-test-arc.canada.ca' : owner === 'gc-proto' ? 'https://test.canada.ca' : `https://${owner}.github.io`;
   switch (version) {
     case 'live':
-      return `https://www.canada.ca/${path}`;
+      return `${ORIGIN}/${path}`;
     case 'protoGH':
       return `${repoDomain}/${repo}/${path}`;
     case 'baseGH':
@@ -75,13 +110,13 @@ export function generateUrl(path: string, version: UrlVersion = 'live', owner?: 
       return `http://cra-ut.isvcs.net/test/aida/${repo}-baseline/${path}`;
     case 'upd': {
       const currentLang = uiLang?.startsWith('fr') ? '&lang=FR' : '';
-      return `https://cra-arc.alpha.canada.ca/en/pages?url=https://www.canada.ca/${path}${currentLang}`;
+      return `https://cra-arc.alpha.canada.ca/en/pages?url=${ORIGIN}/${path}${currentLang}`;
     }
     case 'aida': {
-      return `${environment.aida}/import-page?url=https://www.canada.ca/${path}`;
+      return `${environment.aida}/import-page?url=${ORIGIN}/${path}`;
     }
     default:
-      return `https://www.canada.ca/${path}`;
+      return `${ORIGIN}/${path}`;
   }
 }
 

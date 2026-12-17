@@ -49,6 +49,7 @@ testem.log
 /TODO.md
 *demo*
 *diagram-fieldflow*
+/src/app/to-be-deleted*
 
 # Python reference files
 /metadata-python

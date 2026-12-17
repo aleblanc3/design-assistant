@@ -7,6 +7,8 @@ Don't store values that can be derived from other values unless you need to disp
 
 import { TreeNode } from 'primeng/api';
 
+import { PageTask } from '../services/data-sources/tasks.service';
+
 //Project phase
 export enum ProjectPhase {
   Draft = 'project.phase.draft',
@@ -267,6 +269,7 @@ export interface TreeNodeData {
     en: string[];
     fr: string[];
   };
+  tasks?: PageTask[];
   visits?: {
     en: number;
     fr: number;
@@ -290,10 +293,10 @@ export interface TreeNodeData {
     en: LangData;
     fr: LangData;
   };
-  // AI generated metadata workflow
-  metadataReview?: MetadataReview;
   // User notes
   notes?: PageNotes;
+  // AI generated metadata workflow
+  metadataReview?: MetadataReview;
   // Persisted issue-analysis reports
   issueReports?: {
     en?: { alerts?: AlertIssuesReport; doormats?: DoormatIssuesReport };
