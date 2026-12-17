@@ -351,27 +351,45 @@
                         <label [for]="prompt.enumKey + '_rubric'">{{ 'aiPrompt.component.rubric' | translate }}</label>
                       </p-iftalabel>
                     </div>
-                    <!-- Task textarea -->
-                    <p-iftalabel>
-                      <textarea
-                        [(ngModel)]="prompt.promptText.task"
-                        [autoResize]="!isLongProblemPrompt(prompt.enumKey)"
-                        [class.prompt-content-sized]="isLongProblemPrompt(prompt.enumKey)"
-                        [id]="prompt.enumKey + '_task'"
-                        (ngModelChange)="updateDiff()"
-                        fluid
-                        pTextarea
-                        rows="2"
-                      ></textarea>
-                      <label [for]="prompt.enumKey + '_task'">{{ 'aiPrompt.component.task' | translate }}</label>
-                    </p-iftalabel>
+                    <!-- Task editor -->
+                    @if (isStructuredPromptTask(prompt.promptText.task)) {
+                      @for (section of prompt.promptText.task.sections; track section.key) {
+                        <p-iftalabel>
+                          <textarea
+                            [(ngModel)]="section.content"
+                            [autoResize]="true"
+                            [id]="prompt.enumKey + '_task_' + section.key"
+                            (ngModelChange)="updateDiff()"
+                            fluid
+                            pTextarea
+                            rows="2"
+                          ></textarea>
+                          <label [for]="prompt.enumKey + '_task_' + section.key">{{ section.label | translate }}</label>
+                        </p-iftalabel>
+                      }
+                    } @else {
+                      <p-iftalabel>
+                        <textarea
+                          [(ngModel)]="prompt.promptText.task"
+                          [autoResize]="!isLongProblemPrompt(prompt.enumKey)"
+                          [class.prompt-content-sized]="isLongProblemPrompt(prompt.enumKey)"
+                          [id]="prompt.enumKey + '_task'"
+                          (ngModelChange)="updateDiff()"
+                          fluid
+                          pTextarea
+                          rows="2"
+                        ></textarea>
+                        <label [for]="prompt.enumKey + '_task'">{{ 'aiPrompt.component.task' | translate }}</label>
+                      </p-iftalabel>
+                    }
 
                     <!-- JSON schema -->
                     @if (prompt.promptText.output === OutputKey.Json) {
                       <p-iftalabel>
                         <textarea
                           [(ngModel)]="prompt.promptText.jsonSchema"
-                          [autoResize]="true"
+                          [autoResize]="!isLongProblemPrompt(prompt.enumKey)"
+                          [class.prompt-content-sized]="isLongProblemPrompt(prompt.enumKey)"
                           [id]="prompt.enumKey + '_jsonSchema'"
                           (ngModelChange)="updateDiff()"
                           fluid

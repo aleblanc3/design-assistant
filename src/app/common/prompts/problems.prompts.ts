@@ -149,16 +149,27 @@ Return issue reports only. Do not rewrite alert HTML.
   },
   [ProblemPromptKey.DoormatIssues]: {
     role: RoleKey.ContentDesigner,
-    task: `---
+    task: {
+      sections: [
+        {
+          key: 'metadata',
+          label: 'dev.prompts.doormatIssues.metadata',
+          content: `---
 name: topic-doormats-issues
 description: Analyze GCWeb topic doormats and report model-owned issues.
----
+---`,
+        },
+        {
+          key: 'purpose',
+          label: 'dev.prompts.doormatIssues.purpose',
+          content: `# Topic doormat issue analysis
 
-# Topic doormat issue analysis
-
-Analyze every supplied doormat in the current H2 section.
-
-- Treat the compact model-owned issue contract as authoritative.
+Analyze every supplied doormat in the current H2 section.`,
+        },
+        {
+          key: 'analysisInstructions',
+          label: 'dev.prompts.doormatIssues.analysisInstructions',
+          content: `- Treat the compact model-owned issue contract as authoritative.
 - Complete every required per-doormat decision, classification, destination
   relationship, description assessment, and destination-content assessment
   before reporting issues.
@@ -174,10 +185,16 @@ Analyze every supplied doormat in the current H2 section.
   the relevant doormat issues array.
 - Keep evidence concise and grounded in supplied content.
 - Return JSON only and match the required schema and runtime response format
-  exactly.
-
-If this task conflicts with the issue contract or output schema, follow the
+  exactly.`,
+        },
+        {
+          key: 'precedence',
+          label: 'dev.prompts.doormatIssues.precedence',
+          content: `If this task conflicts with the issue contract or output schema, follow the
 contract or schema.`,
+        },
+      ],
+    },
     rubric: [],
     output: OutputKey.Json,
     jsonSchema: `{

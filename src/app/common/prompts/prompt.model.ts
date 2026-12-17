@@ -55,7 +55,7 @@ function markForTranslation() {
 
 export interface PromptConfig {
   role: RoleKey; // Shared
-  task: string; // Unique task
+  task: PromptTask; // Unique task
   rubric: RubricKey[]; // Shared
   output: OutputKey; // Shared
   jsonSchema?: string; // Unique schema
@@ -63,6 +63,18 @@ export interface PromptConfig {
   available?: boolean; // Hides prompt in prod if not ready
   pipeline?: AlertRewritePipelineConfig; // Optional workflow-specific prompt configuration
 }
+
+export interface PromptTaskSection {
+  key: string;
+  label: string;
+  content: string;
+}
+
+export interface StructuredPromptTask {
+  sections: PromptTaskSection[];
+}
+
+export type PromptTask = string | StructuredPromptTask;
 
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';

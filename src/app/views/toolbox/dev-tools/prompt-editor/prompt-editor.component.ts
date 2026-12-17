@@ -39,11 +39,13 @@ import {
   PagePromptKey,
   ProblemPromptKey,
   PromptConfig,
+  PromptTask,
   RoleKey,
   RubricKey,
   SkillPromptConfig,
   SkillPromptKey,
   SkillPromptRule,
+  StructuredPromptTask,
   ToolsPromptKey,
 } from '../../../../common/prompts/prompt.model';
 
@@ -53,6 +55,7 @@ import { ProblemPrompts } from '../../../../common/prompts/problems.prompts';
 import { OutputFragment, RoleFragment, RubricFragment } from '../../../../common/prompts/shared.prompts';
 import { SkillPrompts } from '../../../../common/prompts/skills.prompts';
 import { ToolsPrompts } from '../../../../common/prompts/tools.prompts';
+import { getPromptTaskText } from '../../../../common/prompts/prompt.util';
 
 interface PromptEntry {
   enumKey: string;
@@ -245,6 +248,10 @@ export class PromptEditorComponent {
   protected isPromptSkill(entry: PromptEntry | null | undefined): entry is PromptEntry & { promptText: SkillPromptConfig } {
     if (!entry) return false;
     return typeof entry.promptText === 'object' && entry.promptText !== null && 'groups' in entry.promptText && typeof entry.promptText.groups === 'object' && entry.promptText.groups !== null;
+  }
+
+  protected isStructuredPromptTask(task: PromptTask): task is StructuredPromptTask {
+    return typeof task === 'object' && task !== null && Array.isArray(task.sections);
   }
 
   protected isAlertRewritePipeline(entry: PreviewEntry): boolean {
@@ -759,7 +766,7 @@ export class PromptEditorComponent {
       {
         key: 'task',
         label: 'aiPrompt.component.task',
-        content: prompt.task,
+        content: getPromptTaskText(prompt.task),
         collapsed: false,
       },
       ...(rubric.length
@@ -866,6 +873,10 @@ export class PromptEditorComponent {
     marker('dev.prompts.alertRewrite.examplesIncluded');
     marker('dev.prompts.alertRewrite.examplesNotIncluded');
     marker('dev.prompts.alertRewrite.testUnavailable');
+    marker('dev.prompts.doormatIssues.analysisInstructions');
+    marker('dev.prompts.doormatIssues.metadata');
+    marker('dev.prompts.doormatIssues.precedence');
+    marker('dev.prompts.doormatIssues.purpose');
     marker('dev.prompts.examples.invalidJson');
     marker('dev.prompts.examples.invalidStructure');
     marker('dev.prompts.skills.group.common');
@@ -1009,7 +1020,7 @@ export class PromptEditorComponent {
     }
 
     lines.push(
-      `    task: ${this.toSourceStringLiteral(config.task)},`,
+      `    task: ${this.serializePromptTask(config.task)},`,
       `    rubric: [${config.rubric.map((rubric) => `RubricKey.${this.getEnumKey(RubricKey, rubric)}`).join(', ')}],`,
       `    output: OutputKey.${this.getEnumKey(OutputKey, config.output)},`,
     );
@@ -1043,6 +1054,19 @@ export class PromptEditorComponent {
       return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
     }
     return `\`${value.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${')}\``;
+  }
+
+  private serializePromptTask(task: PromptTask): string {
+    if (typeof task === 'string') return this.toSourceStringLiteral(task);
+
+    const sections = task.sections
+      .map(
+        (section) =>
+          `        {\n          key: ${this.toSourceStringLiteral(section.key)},\n          label: ${this.toSourceStringLiteral(section.label)},\n          content: ${this.toSourceStringLiteral(section.content)},\n        },`,
+      )
+      .join('\n');
+
+    return `{\n      sections: [\n${sections}\n      ],\n    }`;
   }
 
   rebuildSkillsFile(): string {

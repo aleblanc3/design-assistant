@@ -23,6 +23,7 @@ import { DoormatIssuesReport, DoormatIssueTranslationData, SourceVersion } from 
 import { ChatMessage, ProblemPromptKey } from '../../../../../common/prompts/prompt.model';
 
 import { ProblemPrompts } from '../../../../../common/prompts/problems.prompts';
+import { getPromptTaskText } from '../../../../../common/prompts/prompt.util';
 import { environment } from '../../../../../../environments/environment';
 
 interface DoormatTaxonomyCategory {
@@ -234,7 +235,7 @@ export class DoormatAnalysisService {
     const liveMetadataPayload = sourceVersion && sourceVersion !== 'live' ? await this.buildPayload(localAnalysis, pageUrl) : payload;
     const prompt = ProblemPrompts[ProblemPromptKey.DoormatIssues];
     const systemPrompt = [
-      this.stripPromptFrontmatter(prompt.task),
+      this.stripPromptFrontmatter(getPromptTaskText(prompt.task)),
       this.buildCompactModelIssueContract(assets.taxonomy),
       '## Required output schema',
       prompt.jsonSchema ?? '{}',

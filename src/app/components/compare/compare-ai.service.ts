@@ -19,6 +19,7 @@ import { AidaLinks } from '../../common/aidaLinks.config';
 import { PagePromptKey } from '../../common/prompts/prompt.model';
 
 import { PagePrompts } from '../../common/prompts/page.prompts';
+import { getPromptTaskText } from '../../common/prompts/prompt.util';
 
 export type TargetTense = 'past' | 'present' | 'future';
 
@@ -56,7 +57,7 @@ export class CompareAiService {
       promptKey === 'Tense'
         ? {
             ...basePrompt,
-            task: basePrompt.task.replace('{{TARGET_TENSE}}', selectedTense),
+            task: getPromptTaskText(basePrompt.task).replace('{{TARGET_TENSE}}', selectedTense),
           }
         : basePrompt;
 
