@@ -142,6 +142,68 @@ import {
   __spreadValues
 } from "./chunk-YCXP4XZS.js";
 
+// src/app/views/toolbox/standalone-tools/link-reports/link-reports-to-csv.service.ts
+var LinkReportToCsvService = class _LinkReportToCsvService {
+  translate = inject(TranslateService);
+  exportAsCsv(page, name, columns, items) {
+    const header = columns.map((col) => this.escape(this.translate.instant(col.header)));
+    const body = items.map((item) => columns.map((col) => this.escape(this.format(item[col.field], col.type))).join(","));
+    const rows = [header.join(","), ...body];
+    const BOM = "\uFEFF";
+    const blob = new Blob([BOM + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const filePrefix = page.split("/").pop()?.replace(".html", "") || "page";
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${filePrefix}-${name}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+  /** Cell value as text, by column type */
+  format(value, type) {
+    if (value == null)
+      return "";
+    if (type === "list" && Array.isArray(value))
+      return value.join("; ");
+    if (type === "date") {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? String(value) : date.toISOString().slice(0, 10);
+    }
+    if (type === "status")
+      return this.translate.instant(`linkReports.status.${value}`);
+    if (type === "linkContext")
+      return value.title ?? "";
+    if (type === "textProblem") {
+      const { multipleTexts, sharedWith } = value;
+      return [multipleTexts ? "Multiple link texts" : "", sharedWith.length ? `Also used by: ${sharedWith.join("; ")}` : ""].filter(Boolean).join(" | ");
+    }
+    if (type === "aiVerdict") {
+      if (typeof value === "string")
+        return value;
+      const { verdict, confidence } = value;
+      return `${this.translate.instant(`linkReports.verdict.${verdict}`)} (${Math.round(confidence * 100)}%)`;
+    }
+    return String(value);
+  }
+  /** Quotes fields that need it (stops Excel from treating a value as a formula) */
+  escape(text) {
+    const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+    return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  }
+  static \u0275fac = function LinkReportToCsvService_Factory(__ngFactoryType__) {
+    return new (__ngFactoryType__ || _LinkReportToCsvService)();
+  };
+  static \u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({ token: _LinkReportToCsvService, factory: _LinkReportToCsvService.\u0275fac, providedIn: "root" });
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(LinkReportToCsvService, [{
+    type: Injectable,
+    args: [{
+      providedIn: "root"
+    }]
+  }], null, null);
+})();
+
 // src/app/views/toolbox/standalone-tools/link-reports/link-text-checker.service.ts
 var LinkTextCheckerService = class _LinkTextCheckerService {
   fetchService = inject(FetchService);
@@ -368,46 +430,46 @@ function LinkReportsComponent_Conditional_17_For_27_For_9_Template(rf, ctx) {
     \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(4, 7, report_r8.label));
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_9_Template(rf, ctx) {
-  if (rf & 1) {
-    const _r10 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "p-button", 33);
-    \u0275\u0275pipe(1, "translate");
-    \u0275\u0275listener("onClick", function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_9_Template_p_button_onClick_0_listener() {
-      const btn_r11 = \u0275\u0275restoreView(_r10);
-      return \u0275\u0275resetView(btn_r11.action());
-    });
-    \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    const btn_r11 = ctx;
-    \u0275\u0275property("icon", btn_r11.icon)("label", \u0275\u0275pipeBind1(1, 2, btn_r11.text));
-  }
-}
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_10_Template(rf, ctx) {
-  if (rf & 1) {
-    const _r12 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "p-togglebutton", 34);
-    \u0275\u0275pipe(1, "translate");
-    \u0275\u0275pipe(2, "translate");
-    \u0275\u0275listener("ngModelChange", function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_10_Template_p_togglebutton_ngModelChange_0_listener($event) {
-      \u0275\u0275restoreView(_r12);
-      const table_r13 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(table_r13.toggle.set($event));
-    });
-    \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    const table_r13 = \u0275\u0275nextContext();
-    \u0275\u0275property("ngModel", table_r13.toggle())("offLabel", \u0275\u0275pipeBind1(1, 3, "common.toggle.showingAll"))("onLabel", \u0275\u0275pipeBind1(2, 5, "common.toggle.showingProblems"));
-  }
-}
 function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_11_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "i", 31);
+    const _r11 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "p-button", 34);
+    \u0275\u0275pipe(1, "translate");
+    \u0275\u0275listener("onClick", function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_11_Template_p_button_onClick_0_listener() {
+      const btn_r12 = \u0275\u0275restoreView(_r11);
+      return \u0275\u0275resetView(btn_r12.action());
+    });
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const btn_r12 = ctx;
+    \u0275\u0275property("icon", btn_r12.icon)("label", \u0275\u0275pipeBind1(1, 2, btn_r12.text));
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_1_For_2_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r13 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "p-togglebutton", 35);
+    \u0275\u0275pipe(1, "translate");
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275listener("ngModelChange", function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_Template_p_togglebutton_ngModelChange_0_listener($event) {
+      \u0275\u0275restoreView(_r13);
+      const table_r14 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(table_r14.toggle.set($event));
+    });
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const table_r14 = \u0275\u0275nextContext();
+    \u0275\u0275property("ngModel", table_r14.toggle())("offLabel", \u0275\u0275pipeBind1(1, 3, "common.toggle.showingAll"))("onLabel", \u0275\u0275pipeBind1(2, 5, "common.toggle.showingProblems"));
+  }
+}
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_13_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275element(0, "i", 32);
+  }
+}
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_1_For_2_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "th");
     \u0275\u0275text(1);
@@ -415,178 +477,178 @@ function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_1
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const col_r14 = ctx.$implicit;
+    const col_r15 = ctx.$implicit;
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 1, col_r14.header));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 1, col_r15.header));
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_1_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "tr");
-    \u0275\u0275repeaterCreate(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_1_For_2_Template, 3, 3, "th", null, _forTrack2);
+    \u0275\u0275repeaterCreate(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_1_For_2_Template, 3, 3, "th", null, _forTrack2);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const columns_r15 = ctx.$implicit;
+    const columns_r16 = ctx.$implicit;
     \u0275\u0275advance();
-    \u0275\u0275repeater(columns_r15);
+    \u0275\u0275repeater(columns_r16);
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_1_For_2_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_1_For_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "li", 36);
+    \u0275\u0275elementStart(0, "li", 37);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const text_r16 = ctx.$implicit;
+    const text_r17 = ctx.$implicit;
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(text_r16);
+    \u0275\u0275textInterpolate(text_r17);
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_1_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "ul", 35);
-    \u0275\u0275repeaterCreate(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_1_For_2_Template, 2, 1, "li", 36, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275elementStart(0, "ul", 36);
+    \u0275\u0275repeaterCreate(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_1_For_2_Template, 2, 1, "li", 37, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const col_r17 = \u0275\u0275nextContext().$implicit;
-    const row_r18 = \u0275\u0275nextContext().$implicit;
+    const col_r18 = \u0275\u0275nextContext().$implicit;
+    const row_r19 = \u0275\u0275nextContext().$implicit;
     \u0275\u0275advance();
-    \u0275\u0275repeater(row_r18[col_r17.field]);
+    \u0275\u0275repeater(row_r19[col_r18.field]);
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_2_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 36);
+    \u0275\u0275elementStart(0, "span", 37);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "date");
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const col_r17 = \u0275\u0275nextContext().$implicit;
-    const row_r18 = \u0275\u0275nextContext().$implicit;
+    const col_r18 = \u0275\u0275nextContext().$implicit;
+    const row_r19 = \u0275\u0275nextContext().$implicit;
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(2, 1, row_r18[col_r17.field], "yyyy-MM-dd"));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(2, 1, row_r19[col_r18.field], "yyyy-MM-dd"));
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_3_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_3_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275text(0);
     \u0275\u0275pipe(1, "translate");
   }
   if (rf & 2) {
-    const col_r17 = \u0275\u0275nextContext().$implicit;
-    const row_r18 = \u0275\u0275nextContext().$implicit;
-    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(1, 1, "linkReports.status." + row_r18[col_r17.field]), " ");
+    const col_r18 = \u0275\u0275nextContext().$implicit;
+    const row_r19 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(1, 1, "linkReports.status." + row_r19[col_r18.field]), " ");
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_4_Conditional_1_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_4_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275text(0);
   }
   if (rf & 2) {
     \u0275\u0275nextContext();
-    const context_r19 = \u0275\u0275readContextLet(0);
-    \u0275\u0275textInterpolate1(" ", context_r19.title, " ");
+    const context_r20 = \u0275\u0275readContextLet(0);
+    \u0275\u0275textInterpolate1(" ", context_r20.title, " ");
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_4_Conditional_2_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_4_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275element(0, "i", 18);
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_4_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_4_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275declareLet(0);
-    \u0275\u0275conditionalCreate(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_4_Conditional_1_Template, 1, 1)(2, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_4_Conditional_2_Template, 1, 0, "i", 18);
+    \u0275\u0275conditionalCreate(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_4_Conditional_1_Template, 1, 1)(2, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_4_Conditional_2_Template, 1, 0, "i", 18);
   }
   if (rf & 2) {
-    const col_r17 = \u0275\u0275nextContext().$implicit;
-    const row_r18 = \u0275\u0275nextContext().$implicit;
-    const context_r20 = \u0275\u0275storeLet(row_r18[col_r17.field]);
+    const col_r18 = \u0275\u0275nextContext().$implicit;
+    const row_r19 = \u0275\u0275nextContext().$implicit;
+    const context_r21 = \u0275\u0275storeLet(row_r19[col_r18.field]);
     \u0275\u0275advance();
-    \u0275\u0275conditional(context_r20.title ? 1 : 2);
+    \u0275\u0275conditional(context_r21.title ? 1 : 2);
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_5_Conditional_1_Conditional_0_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_5_Conditional_1_Conditional_0_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div");
     \u0275\u0275text(1, "Multiple link texts");
     \u0275\u0275elementEnd();
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_5_Conditional_1_Conditional_1_For_4_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_5_Conditional_1_Conditional_1_For_4_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "li");
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const path_r21 = ctx.$implicit;
+    const path_r22 = ctx.$implicit;
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(path_r21);
+    \u0275\u0275textInterpolate(path_r22);
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_5_Conditional_1_Conditional_1_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_5_Conditional_1_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div");
     \u0275\u0275text(1, "Link text also used by:");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(2, "ul", 37);
-    \u0275\u0275repeaterCreate(3, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_5_Conditional_1_Conditional_1_For_4_Template, 2, 1, "li", null, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275elementStart(2, "ul", 38);
+    \u0275\u0275repeaterCreate(3, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_5_Conditional_1_Conditional_1_For_4_Template, 2, 1, "li", null, \u0275\u0275repeaterTrackByIdentity);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
     \u0275\u0275nextContext(2);
-    const path_r22 = \u0275\u0275readContextLet(0);
+    const path_r23 = \u0275\u0275readContextLet(0);
     \u0275\u0275advance(3);
-    \u0275\u0275repeater(path_r22.sharedWith);
+    \u0275\u0275repeater(path_r23.sharedWith);
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_5_Conditional_1_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_5_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275conditionalCreate(0, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_5_Conditional_1_Conditional_0_Template, 2, 0, "div");
-    \u0275\u0275conditionalCreate(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_5_Conditional_1_Conditional_1_Template, 5, 0);
+    \u0275\u0275conditionalCreate(0, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_5_Conditional_1_Conditional_0_Template, 2, 0, "div");
+    \u0275\u0275conditionalCreate(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_5_Conditional_1_Conditional_1_Template, 5, 0);
   }
   if (rf & 2) {
     \u0275\u0275nextContext();
-    const path_r22 = \u0275\u0275readContextLet(0);
-    \u0275\u0275conditional(path_r22.multipleTexts ? 0 : -1);
+    const path_r23 = \u0275\u0275readContextLet(0);
+    \u0275\u0275conditional(path_r23.multipleTexts ? 0 : -1);
     \u0275\u0275advance();
-    \u0275\u0275conditional(path_r22.sharedWith.length ? 1 : -1);
+    \u0275\u0275conditional(path_r23.sharedWith.length ? 1 : -1);
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_5_Conditional_2_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_5_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275element(0, "i", 18);
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_5_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_5_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275declareLet(0);
-    \u0275\u0275conditionalCreate(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_5_Conditional_1_Template, 2, 2)(2, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_5_Conditional_2_Template, 1, 0, "i", 18);
+    \u0275\u0275conditionalCreate(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_5_Conditional_1_Template, 2, 2)(2, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_5_Conditional_2_Template, 1, 0, "i", 18);
   }
   if (rf & 2) {
-    const col_r17 = \u0275\u0275nextContext().$implicit;
-    const row_r18 = \u0275\u0275nextContext().$implicit;
-    const path_r23 = \u0275\u0275storeLet(row_r18[col_r17.field]);
+    const col_r18 = \u0275\u0275nextContext().$implicit;
+    const row_r19 = \u0275\u0275nextContext().$implicit;
+    const path_r24 = \u0275\u0275storeLet(row_r19[col_r18.field]);
     \u0275\u0275advance();
-    \u0275\u0275conditional(path_r23 ? 1 : 2);
+    \u0275\u0275conditional(path_r24 ? 1 : 2);
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_6_Conditional_1_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275element(0, "i", 38);
-  }
-}
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_6_Conditional_2_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_6_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275element(0, "i", 39);
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_6_Conditional_3_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_6_Conditional_2_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275element(0, "i", 40);
+  }
+}
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_6_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275text(0);
     \u0275\u0275pipe(1, "translate");
@@ -594,11 +656,11 @@ function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_1
   }
   if (rf & 2) {
     \u0275\u0275nextContext();
-    const verdict_r24 = \u0275\u0275readContextLet(0);
-    \u0275\u0275textInterpolate2(" ", \u0275\u0275pipeBind1(1, 2, "linkReports.verdict." + verdict_r24.verdict), " (", \u0275\u0275pipeBind1(2, 4, verdict_r24.confidence), ") ");
+    const verdict_r25 = \u0275\u0275readContextLet(0);
+    \u0275\u0275textInterpolate2(" ", \u0275\u0275pipeBind1(1, 2, "linkReports.verdict." + verdict_r25.verdict), " (", \u0275\u0275pipeBind1(2, 4, verdict_r25.confidence), ") ");
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_6_Conditional_4_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_6_Conditional_4_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275text(0);
     \u0275\u0275pipe(1, "translate");
@@ -607,7 +669,7 @@ function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_1
     \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(1, 1, "linkReports.verdict.noContext"), " ");
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_6_Conditional_5_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_6_Conditional_5_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275text(0);
     \u0275\u0275pipe(1, "translate");
@@ -616,66 +678,66 @@ function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_1
     \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(1, 1, "linkReports.verdict.noResponse"), " ");
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_6_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_6_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275declareLet(0);
-    \u0275\u0275conditionalCreate(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_6_Conditional_1_Template, 1, 0, "i", 38)(2, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_6_Conditional_2_Template, 1, 0, "i", 39)(3, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_6_Conditional_3_Template, 3, 6)(4, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_6_Conditional_4_Template, 2, 3)(5, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_6_Conditional_5_Template, 2, 3);
+    \u0275\u0275conditionalCreate(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_6_Conditional_1_Template, 1, 0, "i", 39)(2, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_6_Conditional_2_Template, 1, 0, "i", 40)(3, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_6_Conditional_3_Template, 3, 6)(4, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_6_Conditional_4_Template, 2, 3)(5, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_6_Conditional_5_Template, 2, 3);
   }
   if (rf & 2) {
-    const col_r17 = \u0275\u0275nextContext().$implicit;
-    const row_r18 = \u0275\u0275nextContext().$implicit;
-    const verdict_r25 = \u0275\u0275storeLet(row_r18[col_r17.field]);
+    const col_r18 = \u0275\u0275nextContext().$implicit;
+    const row_r19 = \u0275\u0275nextContext().$implicit;
+    const verdict_r26 = \u0275\u0275storeLet(row_r19[col_r18.field]);
     \u0275\u0275advance();
-    \u0275\u0275conditional(verdict_r25 === "pending" ? 1 : verdict_r25 === "loading" ? 2 : verdict_r25 ? 3 : !row_r18.context ? 4 : 5);
+    \u0275\u0275conditional(verdict_r26 === "pending" ? 1 : verdict_r26 === "loading" ? 2 : verdict_r26 ? 3 : !row_r19.context ? 4 : 5);
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_7_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_7_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275text(0);
   }
   if (rf & 2) {
-    const col_r17 = \u0275\u0275nextContext().$implicit;
-    const row_r18 = \u0275\u0275nextContext().$implicit;
-    \u0275\u0275textInterpolate1(" ", row_r18[col_r17.field], " ");
+    const col_r18 = \u0275\u0275nextContext().$implicit;
+    const row_r19 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275textInterpolate1(" ", row_r19[col_r18.field], " ");
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "td");
-    \u0275\u0275conditionalCreate(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_1_Template, 3, 0, "ul", 35)(2, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_2_Template, 3, 4, "span", 36)(3, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_3_Template, 2, 3)(4, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_4_Template, 3, 2)(5, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_5_Template, 3, 2)(6, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_6_Template, 6, 2)(7, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Case_7_Template, 1, 1);
+    \u0275\u0275conditionalCreate(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_1_Template, 3, 0, "ul", 36)(2, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_2_Template, 3, 4, "span", 37)(3, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_3_Template, 2, 3)(4, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_4_Template, 3, 2)(5, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_5_Template, 3, 2)(6, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_6_Template, 6, 2)(7, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Case_7_Template, 1, 1);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
     let tmp_31_0;
-    const col_r17 = ctx.$implicit;
+    const col_r18 = ctx.$implicit;
     \u0275\u0275advance();
-    \u0275\u0275conditional((tmp_31_0 = col_r17.type) === "list" ? 1 : tmp_31_0 === "date" ? 2 : tmp_31_0 === "status" ? 3 : tmp_31_0 === "linkContext" ? 4 : tmp_31_0 === "textProblem" ? 5 : tmp_31_0 === "aiVerdict" ? 6 : 7);
+    \u0275\u0275conditional((tmp_31_0 = col_r18.type) === "list" ? 1 : tmp_31_0 === "date" ? 2 : tmp_31_0 === "status" ? 3 : tmp_31_0 === "linkContext" ? 4 : tmp_31_0 === "textProblem" ? 5 : tmp_31_0 === "aiVerdict" ? 6 : 7);
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "tr");
-    \u0275\u0275repeaterCreate(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_For_2_Template, 8, 1, "td", null, _forTrack2);
+    \u0275\u0275repeaterCreate(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_For_2_Template, 8, 1, "td", null, _forTrack2);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const columns_r26 = ctx.columns;
+    const columns_r27 = ctx.columns;
     \u0275\u0275advance();
-    \u0275\u0275repeater(columns_r26);
+    \u0275\u0275repeater(columns_r27);
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "p-table", 32);
-    \u0275\u0275template(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_1_Template, 3, 0, "ng-template", null, 0, \u0275\u0275templateRefExtractor)(3, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_ng_template_3_Template, 3, 0, "ng-template", null, 1, \u0275\u0275templateRefExtractor);
+    \u0275\u0275elementStart(0, "p-table", 33);
+    \u0275\u0275template(1, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_1_Template, 3, 0, "ng-template", null, 0, \u0275\u0275templateRefExtractor)(3, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_ng_template_3_Template, 3, 0, "ng-template", null, 1, \u0275\u0275templateRefExtractor);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const table_r13 = \u0275\u0275nextContext();
-    \u0275\u0275property("columns", table_r13.columns)("value", table_r13.data().items);
+    const table_r14 = \u0275\u0275nextContext();
+    \u0275\u0275property("columns", table_r14.columns)("value", table_r14.data().items);
   }
 }
-function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_13_Template(rf, ctx) {
+function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_15_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "p-message", 9);
     \u0275\u0275text(1);
@@ -683,13 +745,14 @@ function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_1
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const table_r13 = \u0275\u0275nextContext();
+    const table_r14 = \u0275\u0275nextContext();
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 1, table_r13.emptyMessage));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 1, table_r14.emptyMessage));
   }
 }
 function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Template(rf, ctx) {
   if (rf & 1) {
+    const _r10 = \u0275\u0275getCurrentView();
     \u0275\u0275elementStart(0, "div", 26)(1, "div")(2, "h2", 27);
     \u0275\u0275text(3);
     \u0275\u0275pipe(4, "translate");
@@ -698,26 +761,35 @@ function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Template(rf, 
     \u0275\u0275text(6);
     \u0275\u0275pipe(7, "translate");
     \u0275\u0275elementEnd()();
-    \u0275\u0275elementStart(8, "div", 28);
-    \u0275\u0275conditionalCreate(9, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_9_Template, 2, 4, "p-button", 29);
-    \u0275\u0275conditionalCreate(10, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_10_Template, 3, 7, "p-togglebutton", 30);
+    \u0275\u0275elementStart(8, "div", 28)(9, "p-button", 29);
+    \u0275\u0275pipe(10, "translate");
+    \u0275\u0275listener("onClick", function LinkReportsComponent_Conditional_17_For_27_Conditional_10_Template_p_button_onClick_9_listener() {
+      \u0275\u0275restoreView(_r10);
+      const ctx_r2 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r2.exportCsv(ctx_r2.selectedTable()));
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(11, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_11_Template, 2, 4, "p-button", 30);
+    \u0275\u0275conditionalCreate(12, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_Template, 3, 7, "p-togglebutton", 31);
     \u0275\u0275elementEnd()();
-    \u0275\u0275conditionalCreate(11, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_11_Template, 1, 0, "i", 31)(12, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_12_Template, 5, 2, "p-table", 32)(13, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_13_Template, 3, 3, "p-message", 9);
+    \u0275\u0275conditionalCreate(13, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_13_Template, 1, 0, "i", 32)(14, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_14_Template, 5, 2, "p-table", 33)(15, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Conditional_15_Template, 3, 3, "p-message", 9);
   }
   if (rf & 2) {
-    let tmp_17_0;
-    let tmp_19_0;
-    const table_r13 = ctx;
+    let tmp_18_0;
+    let tmp_20_0;
+    const table_r14 = ctx;
     \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(4, 5, table_r13.title));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(4, 6, table_r14.title));
     \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(7, 7, table_r13.description));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(7, 8, table_r14.description));
     \u0275\u0275advance(3);
-    \u0275\u0275conditional((tmp_17_0 = table_r13.button) ? 9 : -1, tmp_17_0);
+    \u0275\u0275property("label", \u0275\u0275pipeBind1(10, 10, "common.exportCSV"));
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional((tmp_18_0 = table_r14.button) ? 11 : -1, tmp_18_0);
     \u0275\u0275advance();
-    \u0275\u0275conditional(table_r13.toggle ? 10 : -1);
+    \u0275\u0275conditional(table_r14.toggle ? 12 : -1);
     \u0275\u0275advance();
-    \u0275\u0275conditional((table_r13.loading == null ? null : table_r13.loading()) ? 11 : ((tmp_19_0 = table_r13.data()) == null ? null : tmp_19_0.items == null ? null : tmp_19_0.items.length) ? 12 : 13);
+    \u0275\u0275conditional((table_r14.loading == null ? null : table_r14.loading()) ? 13 : ((tmp_20_0 = table_r14.data()) == null ? null : tmp_20_0.items == null ? null : tmp_20_0.items.length) ? 14 : 15);
   }
 }
 function LinkReportsComponent_Conditional_17_For_27_Template(rf, ctx) {
@@ -733,7 +805,7 @@ function LinkReportsComponent_Conditional_17_For_27_Template(rf, ctx) {
     \u0275\u0275elementStart(7, "div", 22);
     \u0275\u0275repeaterCreate(8, LinkReportsComponent_Conditional_17_For_27_For_9_Template, 5, 9, "div", 23, _forTrack1);
     \u0275\u0275elementEnd();
-    \u0275\u0275conditionalCreate(10, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Template, 14, 9);
+    \u0275\u0275conditionalCreate(10, LinkReportsComponent_Conditional_17_For_27_Conditional_10_Template, 16, 12);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -851,6 +923,7 @@ var LinkReportsComponent = class _LinkReportsComponent {
   styleCardService = inject(StyleCardService);
   linksService = inject(LinksService);
   linkTextCheckerService = inject(LinkTextCheckerService);
+  linkReportToCsvService = inject(LinkReportToCsvService);
   pageUrl = "";
   prod = environment.production;
   /**********************************************************
@@ -1154,6 +1227,15 @@ var LinkReportsComponent = class _LinkReportsComponent {
     /* istanbul ignore next */
     []
   ));
+  exportCsv(key) {
+    if (!key)
+      return;
+    const option = this.tableOptions[key];
+    if (!option)
+      return;
+    const page = this.enUrl() ?? "unknown";
+    this.linkReportToCsvService.exportAsCsv(page, key, option.columns, option.data()?.items ?? []);
+  }
   /********** END OF TABLE CONFIGURATION **********/
   /**************************************************
    ********** START OF LINK COUNT FUNCTION **********
@@ -1421,7 +1503,7 @@ var LinkReportsComponent = class _LinkReportsComponent {
   static \u0275fac = function LinkReportsComponent_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _LinkReportsComponent)();
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _LinkReportsComponent, selectors: [["aida-referring-links"]], decls: 20, vars: 18, consts: [["header", ""], ["body", ""], ["id", "wb-cont"], [1, "flex", "flex-column", "gap-2"], [1, "w-full"], ["id", "page", "fluid", "", "pInputText", "", "type", "text", "variant", "outlined", 1, "secondary-outline", 3, "ngModelChange", "blur", "ngModel"], ["for", "page"], ["text", "", 1, "h-full", "white-space-nowrap", 3, "onClick", "label", "loading"], ["icon", "pi pi-times-circle", "severity", "error"], ["icon", "pi pi-info-circle", "severity", "info"], [1, "my-0"], [1, "mt-0"], ["size", "small", "stripedRows", "", 3, "value"], [3, "valueChange", "value"], [1, "border-round-top", "hover:bg-primary-light", 3, "value"], [3, "value"], ["scope", "col"], ["scope", "row"], [1, "pi", "pi-minus", "text-color-secondary", "text-2xl"], [1, "border-round-top", "hover:bg-primary-light", 3, "click", "value"], [1, "flex", "align-content-center", "gap-2"], [1, "mb-1", "font-semibold", "block", 3, "for"], ["role", "radiogroup", 1, "flex", "flex-row", "gap-3", "my-1", 3, "id"], [1, "field-radiobutton", "flex", "flex-row", "align-items-center", "gap-2", "mt-2"], ["size", "large", 3, "ngModelChange", "inputId", "ngModel", "value"], [1, "cursor-pointer", "font-semibold", 3, "for"], [1, "flex", "justify-content-between"], [1, "mb-0"], [1, "flex", "gap-2"], ["styleClass", "h-2.75rem", 3, "icon", "label"], ["offIcon", "pi pi-filter-slash", "onIcon", "pi pi-filter", 1, "h-2.75rem", "w-14rem", "min-w-max", 3, "ngModel", "offLabel", "onLabel"], [1, "pi", "pi-spinner", "pi-spin", "text-2xl", "text-primary", "mt-4"], ["size", "small", "stripedRows", "", 3, "columns", "value"], ["styleClass", "h-2.75rem", 3, "onClick", "icon", "label"], ["offIcon", "pi pi-filter-slash", "onIcon", "pi pi-filter", 1, "h-2.75rem", "w-14rem", "min-w-max", 3, "ngModelChange", "ngModel", "offLabel", "onLabel"], [1, "mt-0", "-ml-4"], [1, "white-space-nowrap"], [1, "m-0", "pl-4"], [1, "pi", "pi-question-circle"], [1, "pi", "pi-spin", "pi-spinner", "text-color-secondary"]], template: function LinkReportsComponent_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _LinkReportsComponent, selectors: [["aida-referring-links"]], decls: 20, vars: 18, consts: [["header", ""], ["body", ""], ["id", "wb-cont"], [1, "flex", "flex-column", "gap-2"], [1, "w-full"], ["id", "page", "fluid", "", "pInputText", "", "type", "text", "variant", "outlined", 1, "secondary-outline", 3, "ngModelChange", "blur", "ngModel"], ["for", "page"], ["text", "", 1, "h-full", "white-space-nowrap", 3, "onClick", "label", "loading"], ["icon", "pi pi-times-circle", "severity", "error"], ["icon", "pi pi-info-circle", "severity", "info"], [1, "my-0"], [1, "mt-0"], ["size", "small", "stripedRows", "", 3, "value"], [3, "valueChange", "value"], [1, "border-round-top", "hover:bg-primary-light", 3, "value"], [3, "value"], ["scope", "col"], ["scope", "row"], [1, "pi", "pi-minus", "text-color-secondary", "text-2xl"], [1, "border-round-top", "hover:bg-primary-light", 3, "click", "value"], [1, "flex", "align-content-center", "gap-2"], [1, "mb-1", "font-semibold", "block", 3, "for"], ["role", "radiogroup", 1, "flex", "flex-row", "gap-3", "my-1", 3, "id"], [1, "field-radiobutton", "flex", "flex-row", "align-items-center", "gap-2", "mt-2"], ["size", "large", 3, "ngModelChange", "inputId", "ngModel", "value"], [1, "cursor-pointer", "font-semibold", 3, "for"], [1, "flex", "justify-content-between"], [1, "mb-0"], [1, "flex", "gap-2"], ["icon", "pi pi-download", "outlined", "", "styleClass", "h-2.75rem", 3, "onClick", "label"], ["styleClass", "h-2.75rem", 3, "icon", "label"], ["offIcon", "pi pi-filter-slash", "onIcon", "pi pi-filter", 1, "h-2.75rem", "w-14rem", "min-w-max", 3, "ngModel", "offLabel", "onLabel"], [1, "pi", "pi-spinner", "pi-spin", "text-2xl", "text-primary", "mt-4"], ["size", "small", "stripedRows", "", 3, "columns", "value"], ["styleClass", "h-2.75rem", 3, "onClick", "icon", "label"], ["offIcon", "pi pi-filter-slash", "onIcon", "pi pi-filter", 1, "h-2.75rem", "w-14rem", "min-w-max", 3, "ngModelChange", "ngModel", "offLabel", "onLabel"], [1, "mt-0", "-ml-4"], [1, "white-space-nowrap"], [1, "m-0", "pl-4"], [1, "pi", "pi-question-circle"], [1, "pi", "pi-spin", "pi-spinner", "text-color-secondary"]], template: function LinkReportsComponent_Template(rf, ctx) {
     if (rf & 1) {
       \u0275\u0275elementStart(0, "h1", 2);
       \u0275\u0275text(1);
@@ -1609,6 +1691,7 @@ var LinkReportsComponent = class _LinkReportsComponent {
                     <p>{{ table.description | translate }}</p>
                   </div>
                   <div class="flex gap-2">
+                    <p-button [label]="'common.exportCSV' | translate" (onClick)="exportCsv(selectedTable())" icon="pi pi-download" outlined styleClass="h-2.75rem" />
                     @if (table.button; as btn) {
                       <p-button [icon]="btn.icon" [label]="btn.text | translate" (onClick)="btn.action()" styleClass="h-2.75rem" />
                     }
@@ -1722,9 +1805,9 @@ var LinkReportsComponent = class _LinkReportsComponent {
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(LinkReportsComponent, { className: "LinkReportsComponent", filePath: "src/app/views/toolbox/standalone-tools/link-reports/link-reports.component.ts", lineNumber: 109 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(LinkReportsComponent, { className: "LinkReportsComponent", filePath: "src/app/views/toolbox/standalone-tools/link-reports/link-reports.component.ts", lineNumber: 110 });
 })();
 export {
   LinkReportsComponent
 };
-//# sourceMappingURL=chunk-ZXQBC3CK.js.map
+//# sourceMappingURL=chunk-NWCVBXG2.js.map
