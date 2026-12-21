@@ -1,8 +1,18 @@
+import { SPACES } from './normalizer.util';
+
 import { UrlVersion } from '../../common/data.model';
 
 import { environment } from '../../../environments/environment';
 
 export const ORIGIN = 'https://www.canada.ca';
+
+export function removeSpaces(text: string): string {
+  return text
+    .replace(/[\u00AD\u200B-\u200D\uFEFF]/g, '')
+    .replace(SPACES, '')
+    .replace(/\s+/g, '')
+    .trim();
+}
 
 /** Returns a relative path for the provided URL
  *
@@ -47,7 +57,12 @@ export function normalizePath(path: string): string {
 
 /** Cleans up URL inputs so we only get Canada.ca URLs */
 export function normalizeUrl(input: string): string {
-  let url = input.trim().split(/[?#]/)[0];
+  let url = input.trim().split(/[?#]/)[0].toLowerCase();
+  url = removeSpaces(url);
+
+  // Fix malformed protocol and missing www.
+  url = url.replace(/^(https?)\/\//i, '$1://');
+  url = url.replace(/^(https?:\/\/)canada\.ca\//i, '$1www.canada.ca/');
 
   // Fix domain
   url = url.replaceAll('/content/canadasite', '');
@@ -66,7 +81,8 @@ export function normalizeUrl(input: string): string {
   }
 
   // Fix extension
-  if (!url.endsWith('.html') && !url.endsWith('/')) {
+  url = url.replace(/\/+$/, '');
+  if (!url.endsWith('.html')) {
     if (url.endsWith('/en') || url.endsWith('/fr')) {
       url = url + '.html';
     }
