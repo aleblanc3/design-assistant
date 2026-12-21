@@ -108,7 +108,8 @@ export interface AlertRewritePipelineConfig {
 
 export interface DoormatAnalysisPipelineConfig {
   compactCategoryKeys: string[];
-  contractKeys: string[];
+  modelContract: Record<string, unknown>;
+  modelIssueCategories: Record<string, unknown>[];
   contractInstruction: string;
   contractHeading: string;
   outputSchemaHeading: string;

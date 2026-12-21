@@ -245,7 +245,7 @@ export class DoormatAnalysisService {
     const assets = await this.loadAssets();
     const payload = await this.buildPayload(localAnalysis, pageUrl, false, sourceVersion);
     const liveMetadataPayload = sourceVersion && sourceVersion !== 'live' ? await this.buildPayload(localAnalysis, pageUrl) : payload;
-    const systemPrompt = this.buildAnalysisSystemPrompt(assets.taxonomy);
+    const systemPrompt = this.buildAnalysisSystemPrompt();
     const sectionAnalysis = await this.requestModelAnalysisBySection(systemPrompt, payload, localAnalysis, assets.taxonomy, preferredModel);
     const responseText = sectionAnalysis.responseText;
     if (!responseText) {
@@ -522,7 +522,7 @@ export class DoormatAnalysisService {
     const sectionIndexes = [...new Set(analysis.summaries.map((summary) => summary.sectionIndex))].sort((left, right) => left - right);
 
     return {
-      systemPrompt: this.buildAnalysisSystemPrompt(assets.taxonomy),
+      systemPrompt: this.buildAnalysisSystemPrompt(),
       sections: sectionIndexes.map((sectionIndex) => {
         const summaries = analysis.summaries.filter((summary) => summary.sectionIndex === sectionIndex);
         return {
@@ -536,8 +536,7 @@ export class DoormatAnalysisService {
   }
 
   async buildSystemPromptPreview(): Promise<string> {
-    const assets = await this.loadAssets();
-    return this.buildAnalysisSystemPrompt(assets.taxonomy);
+    return this.buildAnalysisSystemPrompt();
   }
 
   async buildDestinationRewriteContext(href: string, pageUrl?: string, sourceVersion?: SourceVersion): Promise<Record<string, unknown> | null> {
@@ -600,32 +599,39 @@ export class DoormatAnalysisService {
   }
 
   private async loadAssets(): Promise<LoadedDoormatIssueAssets> {
-    this.assetsPromise ??= firstValueFrom(this.http.get<DoormatTaxonomy>('skills/topic-doormats/issues/references/issue-taxonomy.json')).then((taxonomy) => ({ taxonomy }));
+    this.assetsPromise ??= firstValueFrom(this.http.get<DoormatTaxonomy>('skills/topic-doormats/issues/references/issue-taxonomy.json')).then((runtimeTaxonomy) => {
+      const pipeline = ProblemPrompts[ProblemPromptKey.DoormatIssues].pipeline!;
+      return {
+        taxonomy: {
+          ...runtimeTaxonomy,
+          ...pipeline.modelContract,
+          issue_categories: [...(runtimeTaxonomy.issue_categories ?? []), ...pipeline.modelIssueCategories] as DoormatTaxonomyCategory[],
+        },
+      };
+    });
     return this.assetsPromise;
   }
 
-  private buildCompactModelIssueContract(taxonomy: DoormatTaxonomy): string {
+  private buildCompactModelIssueContract(): string {
     const pipeline = ProblemPrompts[ProblemPromptKey.DoormatIssues].pipeline!;
-    const allowedIssueCategories = (taxonomy.issue_categories ?? [])
-      .map((category) => this.asRecord(category))
-      .filter((category): category is Record<string, unknown> => !!category && !LOCALLY_DERIVED_ISSUE_IDS.has(this.cleanString(category['id'])))
-      .map((category) => Object.fromEntries(pipeline.compactCategoryKeys.filter((key) => category[key] !== undefined).map((key) => [key, category[key]])));
     const contract: Record<string, unknown> = {
       instruction: pipeline.contractInstruction,
     };
-    for (const key of pipeline.contractKeys) {
-      if (taxonomy[key] !== undefined) contract[key] = taxonomy[key];
+    for (const key of Object.keys(pipeline.modelContract)) {
+      contract[key] = pipeline.modelContract[key];
     }
-    contract['allowed_issue_categories'] = allowedIssueCategories;
+    contract['allowed_issue_categories'] = pipeline.modelIssueCategories.map((category) =>
+      Object.fromEntries(pipeline.compactCategoryKeys.filter((key) => category[key] !== undefined).map((key) => [key, category[key]])),
+    );
     return `${pipeline.contractHeading}\n${JSON.stringify(contract)}`;
   }
 
-  private buildAnalysisSystemPrompt(taxonomy: DoormatTaxonomy): string {
+  private buildAnalysisSystemPrompt(): string {
     const prompt = ProblemPrompts[ProblemPromptKey.DoormatIssues];
     const pipeline = prompt.pipeline!;
     return [
       getPromptTaskText(prompt.task),
-      this.buildCompactModelIssueContract(taxonomy),
+      this.buildCompactModelIssueContract(),
       pipeline.outputSchemaHeading,
       prompt.jsonSchema ?? '{}',
       pipeline.issueOwnershipHeading,
