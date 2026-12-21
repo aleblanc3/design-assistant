@@ -130,6 +130,7 @@ export interface PagePromptConfigs {
   [PagePromptKey.Headings]: PromptConfig;
   [PagePromptKey.PlainLanguage]: PromptConfig;
   [PagePromptKey.Tense]: PromptConfig;
+  [PagePromptKey.User]: PromptConfig;
 }
 
 export interface ProblemPromptConfigs {
