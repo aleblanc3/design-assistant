@@ -11,6 +11,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint",
+    "audit": "npm audit --omit=dev",
     "predeploy": "ng build --configuration sandbox --base-href /design-assistant/",
     "deploy": "npx angular-cli-ghpages --dir=dist/design-assistant/browser --no-silent --branch=gh-pages",
     "check": "node scripts/check-missing-translations.js en && node scripts/check-missing-translations.js fr",
