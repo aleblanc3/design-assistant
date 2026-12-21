@@ -345,7 +345,7 @@ export class DoormatAnalysisService {
           requirements: [
             'Include every expected doormat in this section exactly once, even when it has no issues.',
             'Include every required issue decision for every doormat.',
-            'Include a non-empty reason in every issue_decisions item.',
+            'Include a non-empty reason in every issue_decisions item except description-repeats-link-text, whose structured semantic fields provide the reasoning.',
             'For description-repeats-link-text, include and repair link_meaning, description_meaning, description_added_information, and adds_distinct_information so they agree with the decision and issues array.',
             'Use only issue category IDs from the supplied taxonomy.',
             'Use the authoritative section index for every section issue.',
@@ -1840,7 +1840,9 @@ export class DoormatAnalysisService {
         decisionIds.add(issueId);
         const decisionValue = this.cleanString(decision['decision']);
         if (!new Set(['applies', 'does_not_apply', 'not_applicable']).has(decisionValue)) errors.push(`Doormat ${doormatIndex} has an invalid ${issueId} decision value.`);
-        if (!this.cleanString(decision['reason'])) errors.push(`Doormat ${doormatIndex} has no reason for the ${issueId} decision.`);
+        if (issueId !== 'description-repeats-link-text' && !this.cleanString(decision['reason'])) {
+          errors.push(`Doormat ${doormatIndex} has no reason for the ${issueId} decision.`);
+        }
         if (issueId === 'description-repeats-link-text') {
           repetitionDecision = decisionValue;
           if (!expectedSummary?.description.trim()) {

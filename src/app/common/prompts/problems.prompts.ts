@@ -462,7 +462,40 @@ contract or schema.`,
             "description": "Required audit decisions for model-owned per-doormat issue checks. Include one decision for every required issue ID, even when the issue does not apply.",
             "items": {
               "type": "object",
-              "required": ["issue_id", "decision", "reason"],
+              "required": ["issue_id", "decision"],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "issue_id": { "not": { "const": "description-repeats-link-text" } }
+                    },
+                    "required": ["issue_id"]
+                  },
+                  "then": {
+                    "required": ["reason"],
+                    "properties": {
+                      "reason": { "type": "string", "minLength": 1 }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "issue_id": { "const": "description-repeats-link-text" },
+                      "decision": { "enum": ["applies", "does_not_apply"] }
+                    },
+                    "required": ["issue_id", "decision"]
+                  },
+                  "then": {
+                    "required": [
+                      "link_meaning",
+                      "description_meaning",
+                      "description_added_information",
+                      "adds_distinct_information"
+                    ]
+                  }
+                }
+              ],
               "properties": {
                 "issue_id": {
                   "type": "string",
