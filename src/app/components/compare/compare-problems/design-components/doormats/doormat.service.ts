@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 
 import { MISSING_DOORMAT_DESCRIPTION_PLACEHOLDER_ATTRIBUTE, MISSING_DOORMAT_DESCRIPTION_PLACEHOLDER_VALUE } from '../../../../../common/doormat-placeholder.config';
-import { WELL_KNOWN_PUBLIC_ACRONYMS } from '../../../../../common/prompts/skills.prompts';
 import { DOORMAT_LIMITS, DOORMAT_SELECTORS, DoormatAnalysis, DoormatDeterministicIssueId, DoormatFinding, DoormatPageLanguage, DoormatSummary, DoormatTemplate } from './doormat.config';
+
+import { WELL_KNOWN_PUBLIC_ACRONYMS } from '../../../../../common/prompts/skills.prompts';
 
 interface DoormatCandidate {
   link: HTMLAnchorElement;

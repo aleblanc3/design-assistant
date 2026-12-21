@@ -15,12 +15,13 @@ import { AlertService } from './compare-problems/design-components/alerts/alert.
 import { DoormatAnalysisService } from './compare-problems/design-components/doormats/doormat-analysis.service';
 import { DoormatRewriteOrchestratorService } from './compare-problems/design-components/doormats/doormat-rewrite-orchestrator.service';
 
+import { getPromptTaskText } from '../../common/prompts/prompt.util';
+
 import { AidaLinks } from '../../common/aidaLinks.config';
 
 import { PagePromptKey } from '../../common/prompts/prompt.model';
 
 import { PagePrompts } from '../../common/prompts/page.prompts';
-import { getPromptTaskText } from '../../common/prompts/prompt.util';
 
 export type TargetTense = 'past' | 'present' | 'future';
 

@@ -124,18 +124,18 @@ export interface DoormatRewritePipelineConfig {
   protectedTerminologyInstruction: string;
 }
 
-export type PagePromptConfigs = {
+export interface PagePromptConfigs {
   [PagePromptKey.AlertRewrite]: PromptConfig<AlertRewritePipelineConfig>;
   [PagePromptKey.Doormats]: PromptConfig<DoormatRewritePipelineConfig>;
   [PagePromptKey.Headings]: PromptConfig;
   [PagePromptKey.PlainLanguage]: PromptConfig;
   [PagePromptKey.Tense]: PromptConfig;
-};
+}
 
-export type ProblemPromptConfigs = {
+export interface ProblemPromptConfigs {
   [ProblemPromptKey.AlertsProblems]: PromptConfig;
   [ProblemPromptKey.DoormatIssues]: PromptConfig<DoormatAnalysisPipelineConfig>;
-};
+}
 
 export interface AlertRewriteExample {
   id: string;

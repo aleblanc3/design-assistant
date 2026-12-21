@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 
+import { getPromptTaskText } from '../../common/prompts/prompt.util';
+
 import { ChatMessage, PromptConfig, RubricKey } from '../../common/prompts/prompt.model';
 
 import { OutputFragment, RoleFragment, RubricFragment } from '../../common/prompts/shared.prompts';
-import { getPromptTaskText } from '../../common/prompts/prompt.util';
 
 @Injectable({ providedIn: 'root' })
 export class AiPromptService {

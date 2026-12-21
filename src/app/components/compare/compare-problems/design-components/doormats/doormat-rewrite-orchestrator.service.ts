@@ -9,19 +9,20 @@ import { HtmlNormalizationService } from '../../../../../services/html-normaliza
 import { DoormatAnalysisService } from './doormat-analysis.service';
 import { DoormatTemplateNormalizerService } from './doormat-template-normalizer.service';
 
+import { findCraTerminologyViolations, getCanadaCaStylePromptRules, getMatchedCraTerminology, getPromptTaskText, resolveCraTerminologyEntries } from '../../../../../common/prompts/prompt.util';
+
 import { MISSING_DOORMAT_DESCRIPTION_PLACEHOLDER_ATTRIBUTE, MISSING_FEATURE_DESCRIPTION_PLACEHOLDER_VALUE } from '../../../../../common/doormat-placeholder.config';
 import { DoormatSummary } from './doormat.config';
 
 import { DoormatIssueData, Lang, SourceVersion } from '../../../../../common/data.model';
 import { ChatMessage, PagePromptKey } from '../../../../../common/prompts/prompt.model';
 
+import { environment } from '../../../../../../environments/environment';
+import { CraTerminologyEntries } from '../../../../../common/prompts/cra-terminology.prompt';
 import { DoormatRewriteExamples } from '../../../../../common/prompts/doormat-rewrite.examples';
 import { PagePrompts } from '../../../../../common/prompts/page.prompts';
-import { CraTerminologyEntries } from '../../../../../common/prompts/cra-terminology.prompt';
-import { findCraTerminologyViolations, getCanadaCaStylePromptRules, getMatchedCraTerminology, getPromptTaskText, resolveCraTerminologyEntries } from '../../../../../common/prompts/prompt.util';
 import { selectDoormatExamples } from './doormat-example-selector';
 import { cleanAllDoormatTrailingPunctuation, cleanDoormatElementTrailingPunctuation } from './doormat-punctuation';
-import { environment } from '../../../../../../environments/environment';
 
 export interface DoormatRewriteResult {
   formattedHtml: string;
@@ -119,9 +120,7 @@ export class DoormatRewriteOrchestratorService {
     const protectedTerminology = getMatchedCraTerminology(affectedSourceText, terminologyEntries);
     const promptConfig = PagePrompts[PagePromptKey.Doormats];
     const pipeline = promptConfig.pipeline!;
-    const terminologyInstruction = protectedTerminology.length
-      ? pipeline.protectedTerminologyInstruction.replace('{{terms}}', protectedTerminology.map((entry) => `"${entry.term}"`).join(', '))
-      : '';
+    const terminologyInstruction = protectedTerminology.length ? pipeline.protectedTerminologyInstruction.replace('{{terms}}', protectedTerminology.map((entry) => `"${entry.term}"`).join(', ')) : '';
     const canadaCaStyleRules = `${pipeline.canadaCaStyleHeading}\n${getCanadaCaStylePromptRules().join('\n')}`;
     const prompt = [getPromptTaskText(promptConfig.task), canadaCaStyleRules, terminologyInstruction].filter(Boolean).join('\n\n');
     const examples =
@@ -555,12 +554,7 @@ export class DoormatRewriteOrchestratorService {
     return required;
   }
 
-  private restoreRequiredAcronymIntroductions(
-    html: string,
-    originalHtml: string,
-    summaries: DoormatSummary[],
-    required: Map<number, string[]>,
-  ): string {
+  private restoreRequiredAcronymIntroductions(html: string, originalHtml: string, summaries: DoormatSummary[], required: Map<number, string[]>): string {
     if (!required.size) return html;
     const doc = this.parse(html);
     const originalDoc = this.parse(originalHtml);
@@ -618,19 +612,12 @@ export class DoormatRewriteOrchestratorService {
     return this.serializeLikeInput(html, doc);
   }
 
-  private getAcronymLengthExceptionIndexes(
-    issues: DoormatIssueData[],
-    summaries: DoormatSummary[],
-    requiredIndexes: Set<number>,
-    requiredAcronymIntroductions: Map<number, string[]>,
-  ): Set<number> {
+  private getAcronymLengthExceptionIndexes(issues: DoormatIssueData[], summaries: DoormatSummary[], requiredIndexes: Set<number>, requiredAcronymIntroductions: Map<number, string[]>): Set<number> {
     return new Set(
       Array.from(requiredIndexes).filter((index) => {
         const summary = summaries.find((item) => item.index === index);
         if (!summary || summary.linkTextCharacterCount > 75 || !requiredAcronymIntroductions.has(index)) return false;
-        const requiredIssues = issues.filter(
-          (issue) => issue.issueId !== 'description-too-long' && this.getAffectedIndexes([issue], summaries).has(index),
-        );
+        const requiredIssues = issues.filter((issue) => issue.issueId !== 'description-too-long' && this.getAffectedIndexes([issue], summaries).has(index));
         return requiredIssues.length > 0 && requiredIssues.every((issue) => issue.issueId === 'link-name-too-long');
       }),
     );
