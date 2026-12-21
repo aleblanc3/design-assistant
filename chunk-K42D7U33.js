@@ -64,10 +64,11 @@ var SkillPromptKey;
 var PagePromptKey;
 (function(PagePromptKey2) {
   PagePromptKey2["AlertRewrite"] = "aiPrompt.page.alertRewrite";
-  PagePromptKey2["Headings"] = "aiPrompt.page.headings";
   PagePromptKey2["Doormats"] = "aiPrompt.page.doormats";
+  PagePromptKey2["Headings"] = "aiPrompt.page.headings";
   PagePromptKey2["PlainLanguage"] = "aiPrompt.page.plainLanguage";
   PagePromptKey2["Tense"] = "aiPrompt.page.tense";
+  PagePromptKey2["User"] = "aiPrompt.page.userDefined";
 })(PagePromptKey || (PagePromptKey = {}));
 var ProblemPromptKey;
 (function(ProblemPromptKey2) {
@@ -367,4 +368,4 @@ export {
   OpenRouterService,
   ToolsPrompts
 };
-//# sourceMappingURL=chunk-D2HXD6CF.js.map
+//# sourceMappingURL=chunk-K42D7U33.js.map

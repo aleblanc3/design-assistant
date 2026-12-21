@@ -90,6 +90,7 @@ var TableTasksService = class _TableTasksService {
       }
       if (!pages.length)
         return row;
+      console.log(pages);
       const byPath = new Map(pages.map((p) => [p.path, p]));
       const included = new Set(row.includedPages.flatMap((p) => [pageKey(p.en.path), pageKey(p.fr.path)]));
       const sorted = [...pages].sort((a, b) => (a.lang === "en" ? 0 : 1) - (b.lang === "en" ? 0 : 1));
@@ -97,10 +98,10 @@ var TableTasksService = class _TableTasksService {
       const missingPages = [];
       let found = 0;
       for (const p of sorted) {
-        if (seen.has(p.path))
-          continue;
         const enPath = p.lang === "en" ? p.path : p.oppPath ?? "";
         const frPath = p.lang === "fr" ? p.path : p.oppPath ?? "";
+        if (enPath && seen.has(enPath) || frPath && seen.has(frPath))
+          continue;
         seen.add(enPath);
         seen.add(frPath);
         if (enPath && included.has(pageKey(enPath)) || frPath && included.has(pageKey(frPath))) {
@@ -133,4 +134,4 @@ var TableTasksService = class _TableTasksService {
 export {
   TableTasksService
 };
-//# sourceMappingURL=chunk-QJE45QTS.js.map
+//# sourceMappingURL=chunk-OHII2KGK.js.map

@@ -2381,5 +2381,8 @@ var require_jszip_min = __commonJS({
     });
   }
 });
-export default require_jszip_min();
-//# sourceMappingURL=chunk-O73UW4WC.js.map
+
+export {
+  require_jszip_min
+};
+//# sourceMappingURL=chunk-7RWSJURS.js.map

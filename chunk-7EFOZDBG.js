@@ -2847,7 +2847,7 @@ var ExportPagesComponent = class _ExportPagesComponent {
   /****** HTML ZIP SPECIFIC FUNCTIONS *******/
   exportToFile() {
     return __async(this, null, function* () {
-      const JSZip = (yield import("./chunk-O73UW4WC.js")).default;
+      const JSZip = (yield import("./chunk-E5CGEPED.js")).default;
       const zip = new JSZip();
       const { source, repo, scope } = this.exportContext;
       const date = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
@@ -3666,4 +3666,4 @@ var ExportPagesComponent = class _ExportPagesComponent {
 export {
   ExportPagesComponent
 };
-//# sourceMappingURL=chunk-OQJPEW2I.js.map
+//# sourceMappingURL=chunk-7EFOZDBG.js.map

@@ -1,11 +1,11 @@
 import {
   MenuPageActionsComponent
-} from "./chunk-H5YNO6LM.js";
+} from "./chunk-EKKQM2BY.js";
 import {
   TableMetadataService
 } from "./chunk-WP3BRDIX.js";
-import "./chunk-LGAUUEMI.js";
-import "./chunk-D2HXD6CF.js";
+import "./chunk-UDAMGTQC.js";
+import "./chunk-K42D7U33.js";
 import {
   ColumnVisibility,
   TableService,
@@ -18,13 +18,13 @@ import {
 } from "./chunk-KENCCWOM.js";
 import {
   ViewPagesComponent
-} from "./chunk-P4EKXYJJ.js";
+} from "./chunk-ZZJ2RAES.js";
 import {
   AddPagesComponent
 } from "./chunk-S2QGDMXU.js";
 import "./chunk-6DOR3SUB.js";
 import "./chunk-IGGBULQR.js";
-import "./chunk-QJE45QTS.js";
+import "./chunk-OHII2KGK.js";
 import "./chunk-DY2HW4QI.js";
 import "./chunk-FKCMIFVA.js";
 import {
@@ -1842,4 +1842,4 @@ var TableInventoryComponent = class _TableInventoryComponent {
 export {
   TableInventoryComponent
 };
-//# sourceMappingURL=chunk-SVMWWYYI.js.map
+//# sourceMappingURL=chunk-AMKZX3J6.js.map

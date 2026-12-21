@@ -5,7 +5,7 @@ import {
   PagePrompts,
   ProblemPrompts,
   SkillPrompts
-} from "./chunk-PR24WWHF.js";
+} from "./chunk-KDSEFM4F.js";
 import {
   AiPromptService,
   OpenRouterService,
@@ -20,7 +20,7 @@ import {
   SkillPromptKey,
   ToolsPromptKey,
   ToolsPrompts
-} from "./chunk-D2HXD6CF.js";
+} from "./chunk-K42D7U33.js";
 import {
   MultiSelect,
   MultiSelectModule
@@ -1597,4 +1597,4 @@ ${rubricEntries}
 export {
   PromptEditorBackupComponent
 };
-//# sourceMappingURL=chunk-P5IS7DID.js.map
+//# sourceMappingURL=chunk-3L4VHWJ4.js.map

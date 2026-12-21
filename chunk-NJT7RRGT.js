@@ -4,7 +4,7 @@ import {
 } from "./chunk-KENCCWOM.js";
 import {
   TableTasksService
-} from "./chunk-QJE45QTS.js";
+} from "./chunk-OHII2KGK.js";
 import {
   TooltipDirective
 } from "./chunk-AOTQJDZN.js";
@@ -471,4 +471,4 @@ var TableTasksComponent = class _TableTasksComponent {
 export {
   TableTasksComponent
 };
-//# sourceMappingURL=chunk-N5BLA537.js.map
+//# sourceMappingURL=chunk-NJT7RRGT.js.map

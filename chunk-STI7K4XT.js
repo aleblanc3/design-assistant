@@ -12,14 +12,14 @@ import {
   PagePrompts,
   ProblemPrompts,
   SkillPrompts
-} from "./chunk-PR24WWHF.js";
+} from "./chunk-KDSEFM4F.js";
 import {
   CompareRenderedComponent,
   CompareSourceComponent
 } from "./chunk-IMREXCGP.js";
 import {
   CompareLanguagesComponent
-} from "./chunk-2X3GW4ZV.js";
+} from "./chunk-AHGQUPUQ.js";
 import "./chunk-SCTKBOW4.js";
 import "./chunk-HANVVF5P.js";
 import {
@@ -28,13 +28,13 @@ import {
 } from "./chunk-CEVIGIMH.js";
 import {
   CompareSelectComponent
-} from "./chunk-GDMZRVZN.js";
+} from "./chunk-53GPGI3Y.js";
 import {
   TableMetadataService
 } from "./chunk-WP3BRDIX.js";
 import {
   CompareService
-} from "./chunk-LGAUUEMI.js";
+} from "./chunk-UDAMGTQC.js";
 import {
   AI_ALERT_TRANSLATION_MODEL,
   AI_FREE_MODELS,
@@ -47,7 +47,7 @@ import {
   SkillPromptKey,
   ToolsPromptKey,
   ToolsPrompts
-} from "./chunk-D2HXD6CF.js";
+} from "./chunk-K42D7U33.js";
 import {
   Popover,
   PopoverModule
@@ -77,7 +77,10 @@ import {
   Fieldset,
   FieldsetModule
 } from "./chunk-PKJ6MXN6.js";
-import "./chunk-SYLZXYBP.js";
+import {
+  Textarea,
+  TextareaModule
+} from "./chunk-SYLZXYBP.js";
 import "./chunk-B2DIYPMG.js";
 import "./chunk-R27AW4HN.js";
 import {
@@ -127,7 +130,10 @@ import {
   Message,
   MessageModule
 } from "./chunk-DXNUXWZU.js";
-import "./chunk-QND7YZH7.js";
+import {
+  IftaLabel,
+  IftaLabelModule
+} from "./chunk-QND7YZH7.js";
 import {
   ChevronUpIcon
 } from "./chunk-24O66CPM.js";
@@ -184,6 +190,7 @@ import {
   Button,
   ButtonDirective,
   ButtonModule,
+  DefaultValueAccessor,
   FormsModule,
   HttpClient,
   MessageService,
@@ -13392,6 +13399,10 @@ var CompareAiService = class _CompareAiService {
   alertRewriteOrchestrator = inject(AlertRewriteOrchestratorService);
   doormatAnalysis = inject(DoormatAnalysisService);
   doormatRewriteOrchestrator = inject(DoormatRewriteOrchestratorService);
+  userDefinedPrompt = signal("", ...ngDevMode ? [{ debugName: "userDefinedPrompt" }] : (
+    /* istanbul ignore next */
+    []
+  ));
   sendToAI() {
     return __async(this, null, function* () {
       const initialBefore = this.compareService.originalHtml();
@@ -13405,6 +13416,8 @@ var CompareAiService = class _CompareAiService {
       const basePrompt = PagePrompts[PagePromptKey[promptKey]];
       const prompt = promptKey === "Tense" ? __spreadProps(__spreadValues({}, basePrompt), {
         task: basePrompt.task.replace("{{TARGET_TENSE}}", selectedTense)
+      }) : promptKey === "User" ? __spreadProps(__spreadValues({}, basePrompt), {
+        task: this.userDefinedPrompt()
       }) : basePrompt;
       try {
         let response;
@@ -13412,41 +13425,9 @@ var CompareAiService = class _CompareAiService {
         let frozenDoormatIndexes = [];
         let unchangedDoormatIndexes = [];
         if (promptKey === "AlertRewrite") {
-          const selectedPageLanguage = this.projectCache.selectedLang();
-          if (this.alertService.getRetainedAnalysis(initialAfter.html, pagePath) === null) {
-            yield this.alertService.analyze(initialAfter.html, pagePath, this.compareService.selectedModel());
-          }
-          const selectedAlertIssues = this.alertService.getSelectedIssues(initialAfter.html, pagePath);
-          const rewriteResult = yield this.alertRewriteOrchestrator.generateRecommendations({
-            html: initialAfter.html,
-            issues: selectedAlertIssues,
-            preferredModel: this.compareService.selectedModel(),
-            includeExamples: true,
-            useCompactAlertsPageContext: true,
-            forceLocalRepairForTesting: false,
-            contentLanguage: selectedPageLanguage === "en" || selectedPageLanguage === "fr" ? selectedPageLanguage : void 0
-          });
-          response = rewriteResult.formattedHtml;
-          fallbackCount = rewriteResult.fallbackNotices.length;
+          ({ response, fallbackCount } = yield this.generateAlertPromptResponse(pagePath, initialAfter));
         } else if (promptKey === "Doormats") {
-          let report = this.doormatAnalysis.getRetainedAnalysis(initialAfter.html, pagePath);
-          if (!report?.isCurrent) {
-            yield this.doormatAnalysis.analyze(initialAfter.html, pagePath, initialAfter.url, this.compareService.selectedModel(), true, initialAfter.version);
-            report = this.doormatAnalysis.getRetainedAnalysis(initialAfter.html, pagePath);
-          }
-          if (!report?.isCurrent)
-            throw new Error("A current topic doormat issue report is required before rewriting.");
-          const rewriteResult = yield this.doormatRewriteOrchestrator.generateRecommendations({
-            html: initialAfter.html,
-            issues: report.issues,
-            preferredModel: this.compareService.selectedModel(),
-            pageUrl: initialAfter.url,
-            sourceVersion: initialAfter.version,
-            includeExamples: true
-          });
-          response = rewriteResult.formattedHtml;
-          frozenDoormatIndexes = rewriteResult.frozenBrokenLinkIndexes;
-          unchangedDoormatIndexes = rewriteResult.unchangedRequiredIndexes;
+          ({ response, frozenDoormatIndexes, unchangedDoormatIndexes } = yield this.generateDoormatPromptResponse(pagePath, initialAfter));
         } else {
           response = yield this.openRouterService.getTextFromAI(prompt, JSON.stringify(initialAfter.html), this.compareService.selectedModel());
         }
@@ -13470,30 +13451,7 @@ var CompareAiService = class _CompareAiService {
           detail: this.translate.instant("aiJob.done.detail", { page: this.getPageLabel(pagePath) }),
           life: 5e3
         });
-        if (fallbackCount) {
-          this.messageService.add({
-            severity: "warn",
-            summary: this.translate.instant("alertRewrite.fallback.summary"),
-            detail: this.translate.instant("alertRewrite.fallback.detail", { count: fallbackCount }),
-            life: 8e3
-          });
-        }
-        if (frozenDoormatIndexes.length) {
-          this.messageService.add({
-            severity: "warn",
-            summary: this.translate.instant("doormatRewrite.frozen.summary"),
-            detail: this.translate.instant("doormatRewrite.frozen.detail", { indexes: frozenDoormatIndexes.join(", ") }),
-            life: 8e3
-          });
-        }
-        if (unchangedDoormatIndexes.length) {
-          this.messageService.add({
-            severity: "warn",
-            summary: this.translate.instant("doormatRewrite.unchanged.summary"),
-            detail: this.translate.instant("doormatRewrite.unchanged.detail", { indexes: unchangedDoormatIndexes.join(", ") }),
-            life: 8e3
-          });
-        }
+        this.setAdditionalMessages(fallbackCount, frozenDoormatIndexes, unchangedDoormatIndexes);
       } catch (error) {
         console.warn(`AI call failed`, error);
         this.projectCache.setAiJobStatus(pagePath, "error");
@@ -13507,11 +13465,80 @@ var CompareAiService = class _CompareAiService {
       }
     });
   }
+  /** Get page label for toast messages */
   getPageLabel(path) {
-    const lang = this.projectState.detectPrimaryLanguage();
+    const lang = this.projectCache.uiLang();
     const tree = this.projectState.getProjectTree();
     const node = this.projectState.findNodeByPath(tree, path, lang);
     return node?.data?.prototype?.[lang]?.h1 || path;
+  }
+  /** Adjust alert rewrites using results of alert recommendations prompt */
+  generateAlertPromptResponse(pagePath, initialAfter) {
+    return __async(this, null, function* () {
+      const selectedPageLanguage = this.projectCache.selectedLang();
+      if (this.alertService.getRetainedAnalysis(initialAfter.html, pagePath) === null) {
+        yield this.alertService.analyze(initialAfter.html, pagePath, this.compareService.selectedModel());
+      }
+      const selectedAlertIssues = this.alertService.getSelectedIssues(initialAfter.html, pagePath);
+      const rewriteResult = yield this.alertRewriteOrchestrator.generateRecommendations({
+        html: initialAfter.html,
+        issues: selectedAlertIssues,
+        preferredModel: this.compareService.selectedModel(),
+        includeExamples: true,
+        useCompactAlertsPageContext: true,
+        forceLocalRepairForTesting: false,
+        contentLanguage: selectedPageLanguage === "en" || selectedPageLanguage === "fr" ? selectedPageLanguage : void 0
+      });
+      return { response: rewriteResult.formattedHtml, fallbackCount: rewriteResult.fallbackNotices.length };
+    });
+  }
+  /** Adjust doormat rewrites using results of doormats recommendations prompt */
+  generateDoormatPromptResponse(pagePath, initialAfter) {
+    return __async(this, null, function* () {
+      let report = this.doormatAnalysis.getRetainedAnalysis(initialAfter.html, pagePath);
+      if (!report?.isCurrent) {
+        yield this.doormatAnalysis.analyze(initialAfter.html, pagePath, initialAfter.url, this.compareService.selectedModel(), true, initialAfter.version);
+        report = this.doormatAnalysis.getRetainedAnalysis(initialAfter.html, pagePath);
+      }
+      if (!report?.isCurrent)
+        throw new Error("A current topic doormat issue report is required before rewriting.");
+      const rewriteResult = yield this.doormatRewriteOrchestrator.generateRecommendations({
+        html: initialAfter.html,
+        issues: report.issues,
+        preferredModel: this.compareService.selectedModel(),
+        pageUrl: initialAfter.url,
+        sourceVersion: initialAfter.version,
+        includeExamples: true
+      });
+      return { response: rewriteResult.formattedHtml, frozenDoormatIndexes: rewriteResult.frozenBrokenLinkIndexes, unchangedDoormatIndexes: rewriteResult.unchangedRequiredIndexes };
+    });
+  }
+  /** Set any additional toast messages other that basic success & failure messages */
+  setAdditionalMessages(fallbackCount, frozenDoormatIndexes, unchangedDoormatIndexes) {
+    if (fallbackCount) {
+      this.messageService.add({
+        severity: "warn",
+        summary: this.translate.instant("alertRewrite.fallback.summary"),
+        detail: this.translate.instant("alertRewrite.fallback.detail", { count: fallbackCount }),
+        life: 8e3
+      });
+    }
+    if (frozenDoormatIndexes?.length) {
+      this.messageService.add({
+        severity: "warn",
+        summary: this.translate.instant("doormatRewrite.frozen.summary"),
+        detail: this.translate.instant("doormatRewrite.frozen.detail", { indexes: frozenDoormatIndexes.join(", ") }),
+        life: 8e3
+      });
+    }
+    if (unchangedDoormatIndexes?.length) {
+      this.messageService.add({
+        severity: "warn",
+        summary: this.translate.instant("doormatRewrite.unchanged.summary"),
+        detail: this.translate.instant("doormatRewrite.unchanged.detail", { indexes: unchangedDoormatIndexes.join(", ") }),
+        life: 8e3
+      });
+    }
   }
   static \u0275fac = function CompareAiService_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _CompareAiService)();
@@ -13622,7 +13649,7 @@ function CompareAiOptionsComponent_Conditional_18_Template(rf, ctx) {
   }
   if (rf & 2) {
     \u0275\u0275nextContext();
-    const prompt_r7 = \u0275\u0275reference(31);
+    const prompt_r7 = \u0275\u0275reference(32);
     \u0275\u0275advance();
     \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 7, "compare.aiOptions.prompts.description"));
     \u0275\u0275advance(2);
@@ -13650,7 +13677,7 @@ function CompareAiOptionsComponent_Conditional_19_Template(rf, ctx) {
   }
   if (rf & 2) {
     \u0275\u0275nextContext();
-    const prompt_r7 = \u0275\u0275reference(31);
+    const prompt_r7 = \u0275\u0275reference(32);
     \u0275\u0275advance();
     \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 3, "compare.aiOptions.prompt.description"));
     \u0275\u0275advance(2);
@@ -13700,47 +13727,35 @@ function CompareAiOptionsComponent_Conditional_20_Template(rf, ctx) {
     \u0275\u0275repeater(ctx_r2.tenses);
   }
 }
-function CompareAiOptionsComponent_Conditional_26_ng_container_5_Template(rf, ctx) {
+function CompareAiOptionsComponent_Conditional_21_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementContainer(0);
-  }
-}
-function CompareAiOptionsComponent_Conditional_26_ng_container_8_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275elementContainer(0);
-  }
-}
-function CompareAiOptionsComponent_Conditional_26_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275elementStart(0, "p", 18);
-    \u0275\u0275text(1);
-    \u0275\u0275pipe(2, "translate");
+    const _r11 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 7)(1, "p-iftalabel")(2, "textarea", 21);
+    \u0275\u0275listener("ngModelChange", function CompareAiOptionsComponent_Conditional_21_Template_textarea_ngModelChange_2_listener($event) {
+      \u0275\u0275restoreView(_r11);
+      const ctx_r2 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r2.compareAiService.userDefinedPrompt.set($event));
+    });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "p-fieldset", 19);
-    \u0275\u0275pipe(4, "translate");
-    \u0275\u0275template(5, CompareAiOptionsComponent_Conditional_26_ng_container_5_Template, 1, 0, "ng-container", 20);
-    \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(6, "p-fieldset", 19);
-    \u0275\u0275pipe(7, "translate");
-    \u0275\u0275template(8, CompareAiOptionsComponent_Conditional_26_ng_container_8_Template, 1, 0, "ng-container", 20);
-    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "label", 22);
+    \u0275\u0275text(4);
+    \u0275\u0275pipe(5, "translate");
+    \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
-    \u0275\u0275nextContext();
-    const model_r11 = \u0275\u0275reference(33);
-    \u0275\u0275advance();
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 7, "compare.aiOptions.models.description"));
+    const ctx_r2 = \u0275\u0275nextContext();
     \u0275\u0275advance(2);
-    \u0275\u0275property("legend", \u0275\u0275pipeBind1(4, 9, "common.before"));
+    \u0275\u0275property("ngModel", ctx_r2.compareAiService.userDefinedPrompt());
     \u0275\u0275advance(2);
-    \u0275\u0275property("ngTemplateOutlet", model_r11)("ngTemplateOutletContext", \u0275\u0275pureFunction0(13, _c34));
-    \u0275\u0275advance();
-    \u0275\u0275property("legend", \u0275\u0275pipeBind1(7, 11, "common.after"));
-    \u0275\u0275advance(2);
-    \u0275\u0275property("ngTemplateOutlet", model_r11)("ngTemplateOutletContext", \u0275\u0275pureFunction0(14, _c4));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(5, 2, "compare.aiOptions.prompt.user"));
   }
 }
-function CompareAiOptionsComponent_Conditional_27_ng_container_3_Template(rf, ctx) {
+function CompareAiOptionsComponent_Conditional_27_ng_container_5_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementContainer(0);
+  }
+}
+function CompareAiOptionsComponent_Conditional_27_ng_container_8_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementContainer(0);
   }
@@ -13751,23 +13766,58 @@ function CompareAiOptionsComponent_Conditional_27_Template(rf, ctx) {
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "translate");
     \u0275\u0275elementEnd();
-    \u0275\u0275template(3, CompareAiOptionsComponent_Conditional_27_ng_container_3_Template, 1, 0, "ng-container", 20);
+    \u0275\u0275elementStart(3, "p-fieldset", 19);
+    \u0275\u0275pipe(4, "translate");
+    \u0275\u0275template(5, CompareAiOptionsComponent_Conditional_27_ng_container_5_Template, 1, 0, "ng-container", 20);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(6, "p-fieldset", 19);
+    \u0275\u0275pipe(7, "translate");
+    \u0275\u0275template(8, CompareAiOptionsComponent_Conditional_27_ng_container_8_Template, 1, 0, "ng-container", 20);
+    \u0275\u0275elementEnd();
   }
   if (rf & 2) {
     \u0275\u0275nextContext();
-    const model_r11 = \u0275\u0275reference(33);
+    const model_r12 = \u0275\u0275reference(34);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 7, "compare.aiOptions.models.description"));
+    \u0275\u0275advance(2);
+    \u0275\u0275property("legend", \u0275\u0275pipeBind1(4, 9, "common.before"));
+    \u0275\u0275advance(2);
+    \u0275\u0275property("ngTemplateOutlet", model_r12)("ngTemplateOutletContext", \u0275\u0275pureFunction0(13, _c34));
+    \u0275\u0275advance();
+    \u0275\u0275property("legend", \u0275\u0275pipeBind1(7, 11, "common.after"));
+    \u0275\u0275advance(2);
+    \u0275\u0275property("ngTemplateOutlet", model_r12)("ngTemplateOutletContext", \u0275\u0275pureFunction0(14, _c4));
+  }
+}
+function CompareAiOptionsComponent_Conditional_28_ng_container_3_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementContainer(0);
+  }
+}
+function CompareAiOptionsComponent_Conditional_28_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "p", 18);
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275template(3, CompareAiOptionsComponent_Conditional_28_ng_container_3_Template, 1, 0, "ng-container", 20);
+  }
+  if (rf & 2) {
+    \u0275\u0275nextContext();
+    const model_r12 = \u0275\u0275reference(34);
     \u0275\u0275advance();
     \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 3, "compare.aiOptions.model.description"));
     \u0275\u0275advance(2);
-    \u0275\u0275property("ngTemplateOutlet", model_r11)("ngTemplateOutletContext", \u0275\u0275pureFunction0(5, _c4));
+    \u0275\u0275property("ngTemplateOutlet", model_r12)("ngTemplateOutletContext", \u0275\u0275pureFunction0(5, _c4));
   }
 }
-function CompareAiOptionsComponent_ng_template_30_For_1_Template(rf, ctx) {
+function CompareAiOptionsComponent_ng_template_31_For_1_Template(rf, ctx) {
   if (rf & 1) {
-    const _r12 = \u0275\u0275getCurrentView();
+    const _r13 = \u0275\u0275getCurrentView();
     \u0275\u0275elementStart(0, "div", 15)(1, "p-radiobutton", 16);
-    \u0275\u0275listener("ngModelChange", function CompareAiOptionsComponent_ng_template_30_For_1_Template_p_radiobutton_ngModelChange_1_listener($event) {
-      \u0275\u0275restoreView(_r12);
+    \u0275\u0275listener("ngModelChange", function CompareAiOptionsComponent_ng_template_31_For_1_Template_p_radiobutton_ngModelChange_1_listener($event) {
+      \u0275\u0275restoreView(_r13);
       const ctx_r2 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r2.compareService.selectedPrompt.set($event));
     });
@@ -13777,34 +13827,34 @@ function CompareAiOptionsComponent_ng_template_30_For_1_Template(rf, ctx) {
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
-    const prompt_r13 = ctx.$implicit;
-    const \u0275$index_137_r14 = ctx.$index;
-    const version_r15 = \u0275\u0275nextContext().$implicit;
+    const prompt_r14 = ctx.$implicit;
+    const \u0275$index_148_r15 = ctx.$index;
+    const version_r16 = \u0275\u0275nextContext().$implicit;
     const ctx_r2 = \u0275\u0275nextContext();
     \u0275\u0275advance();
-    \u0275\u0275property("inputId", "prompt" + version_r15 + \u0275$index_137_r14)("ngModel", ctx_r2.compareService.selectedPrompt())("value", prompt_r13["value"]);
+    \u0275\u0275property("inputId", "prompt" + version_r16 + \u0275$index_148_r15)("ngModel", ctx_r2.compareService.selectedPrompt())("value", prompt_r14["value"]);
     \u0275\u0275advance();
-    \u0275\u0275classMap(prompt_r13.styleClass);
-    \u0275\u0275property("for", "prompt" + version_r15 + \u0275$index_137_r14);
+    \u0275\u0275classMap(prompt_r14.styleClass);
+    \u0275\u0275property("for", "prompt" + version_r16 + \u0275$index_148_r15);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(prompt_r13.label);
+    \u0275\u0275textInterpolate(prompt_r14.label);
   }
 }
-function CompareAiOptionsComponent_ng_template_30_Template(rf, ctx) {
+function CompareAiOptionsComponent_ng_template_31_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275repeaterCreate(0, CompareAiOptionsComponent_ng_template_30_For_1_Template, 4, 7, "div", 15, _forTrack04);
+    \u0275\u0275repeaterCreate(0, CompareAiOptionsComponent_ng_template_31_For_1_Template, 4, 7, "div", 15, _forTrack04);
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext();
     \u0275\u0275repeater(ctx_r2.prompts);
   }
 }
-function CompareAiOptionsComponent_ng_template_32_For_4_Template(rf, ctx) {
+function CompareAiOptionsComponent_ng_template_33_For_4_Template(rf, ctx) {
   if (rf & 1) {
-    const _r16 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 22)(1, "p-radiobutton", 16);
-    \u0275\u0275listener("ngModelChange", function CompareAiOptionsComponent_ng_template_32_For_4_Template_p_radiobutton_ngModelChange_1_listener($event) {
-      \u0275\u0275restoreView(_r16);
+    const _r17 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 24)(1, "p-radiobutton", 16);
+    \u0275\u0275listener("ngModelChange", function CompareAiOptionsComponent_ng_template_33_For_4_Template_p_radiobutton_ngModelChange_1_listener($event) {
+      \u0275\u0275restoreView(_r17);
       const ctx_r2 = \u0275\u0275nextContext(2);
       return \u0275\u0275resetView(ctx_r2.compareService.selectedModel.set($event));
     });
@@ -13814,58 +13864,58 @@ function CompareAiOptionsComponent_ng_template_32_For_4_Template(rf, ctx) {
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
-    const model_r17 = ctx.$implicit;
+    const model_r18 = ctx.$implicit;
     const ctx_r2 = \u0275\u0275nextContext(2);
     \u0275\u0275advance();
-    \u0275\u0275property("inputId", "model-" + model_r17)("ngModel", ctx_r2.compareService.selectedModel())("value", model_r17);
+    \u0275\u0275property("inputId", "model-" + model_r18)("ngModel", ctx_r2.compareService.selectedModel())("value", model_r18);
     \u0275\u0275advance();
-    \u0275\u0275property("for", "model-" + model_r17);
+    \u0275\u0275property("for", "model-" + model_r18);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(model_r17);
+    \u0275\u0275textInterpolate(model_r18);
   }
 }
-function CompareAiOptionsComponent_ng_template_32_Conditional_5_For_4_Template(rf, ctx) {
+function CompareAiOptionsComponent_ng_template_33_Conditional_5_For_4_Template(rf, ctx) {
   if (rf & 1) {
-    const _r18 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 15)(1, "p-radiobutton", 23);
-    \u0275\u0275listener("ngModelChange", function CompareAiOptionsComponent_ng_template_32_Conditional_5_For_4_Template_p_radiobutton_ngModelChange_1_listener($event) {
-      \u0275\u0275restoreView(_r18);
+    const _r19 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 15)(1, "p-radiobutton", 25);
+    \u0275\u0275listener("ngModelChange", function CompareAiOptionsComponent_ng_template_33_Conditional_5_For_4_Template_p_radiobutton_ngModelChange_1_listener($event) {
+      \u0275\u0275restoreView(_r19);
       const ctx_r2 = \u0275\u0275nextContext(3);
       return \u0275\u0275resetView(ctx_r2.compareService.selectedModel.set($event));
     });
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(2, "label", 17);
     \u0275\u0275text(3);
-    \u0275\u0275elementStart(4, "span", 24);
+    \u0275\u0275elementStart(4, "span", 26);
     \u0275\u0275text(5);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(6, "span", 25);
+    \u0275\u0275elementStart(6, "span", 27);
     \u0275\u0275text(7);
     \u0275\u0275pipe(8, "translate");
     \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
-    const model_r19 = ctx.$implicit;
+    const model_r20 = ctx.$implicit;
     const ctx_r2 = \u0275\u0275nextContext(3);
     \u0275\u0275advance();
-    \u0275\u0275property("inputId", "model-" + model_r19.value)("ngModel", ctx_r2.compareService.selectedModel())("value", model_r19.value);
+    \u0275\u0275property("inputId", "model-" + model_r20.value)("ngModel", ctx_r2.compareService.selectedModel())("value", model_r20.value);
     \u0275\u0275advance();
-    \u0275\u0275property("for", "model-" + model_r19.value);
+    \u0275\u0275property("for", "model-" + model_r20.value);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate1(" ", model_r19.value, " ");
+    \u0275\u0275textInterpolate1(" ", model_r20.value, " ");
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate1("(", model_r19.price, ")");
+    \u0275\u0275textInterpolate1("(", model_r20.price, ")");
     \u0275\u0275advance(2);
     \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(8, 7, "common.paid"));
   }
 }
-function CompareAiOptionsComponent_ng_template_32_Conditional_5_Template(rf, ctx) {
+function CompareAiOptionsComponent_ng_template_33_Conditional_5_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "p", 21);
+    \u0275\u0275elementStart(0, "p", 23);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "translate");
     \u0275\u0275elementEnd();
-    \u0275\u0275repeaterCreate(3, CompareAiOptionsComponent_ng_template_32_Conditional_5_For_4_Template, 9, 9, "div", 15, _forTrack13);
+    \u0275\u0275repeaterCreate(3, CompareAiOptionsComponent_ng_template_33_Conditional_5_For_4_Template, 9, 9, "div", 15, _forTrack13);
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext(2);
@@ -13875,14 +13925,14 @@ function CompareAiOptionsComponent_ng_template_32_Conditional_5_Template(rf, ctx
     \u0275\u0275repeater(ctx_r2.paidModels);
   }
 }
-function CompareAiOptionsComponent_ng_template_32_Template(rf, ctx) {
+function CompareAiOptionsComponent_ng_template_33_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "p", 21);
+    \u0275\u0275elementStart(0, "p", 23);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "translate");
     \u0275\u0275elementEnd();
-    \u0275\u0275repeaterCreate(3, CompareAiOptionsComponent_ng_template_32_For_4_Template, 4, 5, "div", 22, \u0275\u0275repeaterTrackByIdentity);
-    \u0275\u0275conditionalCreate(5, CompareAiOptionsComponent_ng_template_32_Conditional_5_Template, 5, 3);
+    \u0275\u0275repeaterCreate(3, CompareAiOptionsComponent_ng_template_33_For_4_Template, 4, 5, "div", 24, \u0275\u0275repeaterTrackByIdentity);
+    \u0275\u0275conditionalCreate(5, CompareAiOptionsComponent_ng_template_33_Conditional_5_Template, 5, 3);
   }
   if (rf & 2) {
     const ctx_r2 = \u0275\u0275nextContext();
@@ -13894,18 +13944,18 @@ function CompareAiOptionsComponent_ng_template_32_Template(rf, ctx) {
     \u0275\u0275conditional(ctx_r2.admin ? 5 : -1);
   }
 }
-function CompareAiOptionsComponent_For_37_Template(rf, ctx) {
+function CompareAiOptionsComponent_For_38_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "p", 24);
+    \u0275\u0275elementStart(0, "p", 26);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const paragraph_r20 = ctx.$implicit;
-    const \u0275$index_182_r21 = ctx.$index;
-    \u0275\u0275classProp("mt-0", \u0275$index_182_r21 === 0);
+    const paragraph_r21 = ctx.$implicit;
+    const \u0275$index_193_r22 = ctx.$index;
+    \u0275\u0275classProp("mt-0", \u0275$index_193_r22 === 0);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(paragraph_r20);
+    \u0275\u0275textInterpolate(paragraph_r21);
   }
 }
 var CompareAiOptionsComponent = class _CompareAiOptionsComponent {
@@ -13943,6 +13993,7 @@ var CompareAiOptionsComponent = class _CompareAiOptionsComponent {
       { label: this.translate.instant("compare.aiOptions.prompt.tense.future"), value: "future" }
     ];
   }
+  /** User defined prompt input */
   toggleAiDrawer() {
     this.compareService.aiDrawerVisible.update((v) => !v);
   }
@@ -13952,7 +14003,7 @@ var CompareAiOptionsComponent = class _CompareAiOptionsComponent {
   static \u0275fac = function CompareAiOptionsComponent_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _CompareAiOptionsComponent)();
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _CompareAiOptionsComponent, selectors: [["aida-compare-ai-options"]], decls: 39, vars: 40, consts: [["prompt", ""], ["model", ""], [1, "flex", "flex-column", "justify-content-between", "gap-2", "h-full"], [1, "mt-0"], [1, "flex", "flex-column", "gap-3", 3, "multiple", "value"], ["value", "0", 1, "border-1", "border-round", "border-surface"], ["value", "1", 1, "border-1", "border-round", "border-surface"], [1, "ml-5", "mt-2"], ["value", "2", 1, "border-1", "border-round", "border-surface"], ["icon", "pi pi pi-sparkles", "severity", "primary", "styleClass", "w-full min-w-max", 3, "onClick", "label", "loading"], [3, "visibleChange", "visible", "appendTo", "breakpoints", "modal", "header"], [1, "text-color-secondary", 3, "mt-0"], [1, "flex", "flex-row", "align-items-center"], [1, "m-0", "text-color-secondary", "z-2"], ["icon", "pi pi-question-circle", "rounded", "", "severity", "secondary", "styleClass", "p-0 -ml-2 hover:text-primary", "text", "", "tooltipPosition", "top", 3, "click", "pTooltip"], [1, "flex", "flex-row", "align-items-center", "gap-2", "mt-2"], ["size", "large", 3, "ngModelChange", "inputId", "ngModel", "value"], [1, "cursor-pointer", "font-semibold", 3, "for"], [1, "m-0", "text-color-secondary"], [3, "legend"], [4, "ngTemplateOutlet", "ngTemplateOutletContext"], [1, "text-color-secondary", "text-sm", "mb-0"], [1, "flex", "flex-row", "align-items-center", "gap-2", "my-2"], [3, "ngModelChange", "inputId", "ngModel", "value"], [1, "text-color-secondary"], [1, "bg-red-50", "text-orange-500", "border-orange-500", "border-1", "border-round-2xl", "px-2", "ml-1"]], template: function CompareAiOptionsComponent_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _CompareAiOptionsComponent, selectors: [["aida-compare-ai-options"]], decls: 40, vars: 40, consts: [["prompt", ""], ["model", ""], [1, "flex", "flex-column", "justify-content-between", "gap-2", "h-full"], [1, "mt-0"], [1, "flex", "flex-column", "gap-3", 3, "multiple", "value"], ["value", "0", 1, "border-1", "border-round", "border-surface"], ["value", "1", 1, "border-1", "border-round", "border-surface"], [1, "ml-5", "mt-2"], ["value", "2", 1, "border-1", "border-round", "border-surface"], ["icon", "pi pi pi-sparkles", "severity", "primary", "styleClass", "w-full min-w-max", 3, "onClick", "label", "loading"], [3, "visibleChange", "visible", "appendTo", "breakpoints", "modal", "header"], [1, "text-color-secondary", 3, "mt-0"], [1, "flex", "flex-row", "align-items-center"], [1, "m-0", "text-color-secondary", "z-2"], ["icon", "pi pi-question-circle", "rounded", "", "severity", "secondary", "styleClass", "p-0 -ml-2 hover:text-primary", "text", "", "tooltipPosition", "top", 3, "click", "pTooltip"], [1, "flex", "flex-row", "align-items-center", "gap-2", "mt-2"], ["size", "large", 3, "ngModelChange", "inputId", "ngModel", "value"], [1, "cursor-pointer", "font-semibold", 3, "for"], [1, "m-0", "text-color-secondary"], [3, "legend"], [4, "ngTemplateOutlet", "ngTemplateOutletContext"], ["id", "userPrompt", "autoResize", "true", "fluid", "", "pTextarea", "", "rows", "3", "variant", "outlined", 1, "secondary-outline", "min-h-6rem", 3, "ngModelChange", "ngModel"], ["for", "userPrompt"], [1, "text-color-secondary", "text-sm", "mb-0"], [1, "flex", "flex-row", "align-items-center", "gap-2", "my-2"], [3, "ngModelChange", "inputId", "ngModel", "value"], [1, "text-color-secondary"], [1, "bg-red-50", "text-orange-500", "border-orange-500", "border-1", "border-round-2xl", "px-2", "ml-1"]], template: function CompareAiOptionsComponent_Template(rf, ctx) {
     if (rf & 1) {
       const _r1 = \u0275\u0275getCurrentView();
       \u0275\u0275elementStart(0, "div", 2)(1, "div")(2, "p", 3);
@@ -13974,33 +14025,33 @@ var CompareAiOptionsComponent = class _CompareAiOptionsComponent {
       \u0275\u0275elementEnd();
       \u0275\u0275elementStart(17, "p-accordion-content");
       \u0275\u0275conditionalCreate(18, CompareAiOptionsComponent_Conditional_18_Template, 9, 15)(19, CompareAiOptionsComponent_Conditional_19_Template, 4, 6);
-      \u0275\u0275conditionalCreate(20, CompareAiOptionsComponent_Conditional_20_Template, 6, 3, "div", 7);
+      \u0275\u0275conditionalCreate(20, CompareAiOptionsComponent_Conditional_20_Template, 6, 3, "div", 7)(21, CompareAiOptionsComponent_Conditional_21_Template, 6, 4, "div", 7);
       \u0275\u0275elementEnd()();
-      \u0275\u0275elementStart(21, "p-accordion-panel", 8)(22, "p-accordion-header");
-      \u0275\u0275text(23);
-      \u0275\u0275pipe(24, "translate");
+      \u0275\u0275elementStart(22, "p-accordion-panel", 8)(23, "p-accordion-header");
+      \u0275\u0275text(24);
+      \u0275\u0275pipe(25, "translate");
       \u0275\u0275elementEnd();
-      \u0275\u0275elementStart(25, "p-accordion-content");
-      \u0275\u0275conditionalCreate(26, CompareAiOptionsComponent_Conditional_26_Template, 9, 15)(27, CompareAiOptionsComponent_Conditional_27_Template, 4, 6);
+      \u0275\u0275elementStart(26, "p-accordion-content");
+      \u0275\u0275conditionalCreate(27, CompareAiOptionsComponent_Conditional_27_Template, 9, 15)(28, CompareAiOptionsComponent_Conditional_28_Template, 4, 6);
       \u0275\u0275elementEnd()()()();
-      \u0275\u0275elementStart(28, "p-button", 9);
-      \u0275\u0275pipe(29, "translate");
-      \u0275\u0275listener("onClick", function CompareAiOptionsComponent_Template_p_button_onClick_28_listener() {
+      \u0275\u0275elementStart(29, "p-button", 9);
+      \u0275\u0275pipe(30, "translate");
+      \u0275\u0275listener("onClick", function CompareAiOptionsComponent_Template_p_button_onClick_29_listener() {
         \u0275\u0275restoreView(_r1);
         ctx.compareAiService.sendToAI();
         return \u0275\u0275resetView(ctx.toggleAiDrawer());
       });
       \u0275\u0275elementEnd()();
-      \u0275\u0275template(30, CompareAiOptionsComponent_ng_template_30_Template, 2, 0, "ng-template", null, 0, \u0275\u0275templateRefExtractor)(32, CompareAiOptionsComponent_ng_template_32_Template, 6, 4, "ng-template", null, 1, \u0275\u0275templateRefExtractor);
-      \u0275\u0275elementStart(34, "p-dialog", 10);
-      \u0275\u0275pipe(35, "translate");
-      \u0275\u0275twoWayListener("visibleChange", function CompareAiOptionsComponent_Template_p_dialog_visibleChange_34_listener($event) {
+      \u0275\u0275template(31, CompareAiOptionsComponent_ng_template_31_Template, 2, 0, "ng-template", null, 0, \u0275\u0275templateRefExtractor)(33, CompareAiOptionsComponent_ng_template_33_Template, 6, 4, "ng-template", null, 1, \u0275\u0275templateRefExtractor);
+      \u0275\u0275elementStart(35, "p-dialog", 10);
+      \u0275\u0275pipe(36, "translate");
+      \u0275\u0275twoWayListener("visibleChange", function CompareAiOptionsComponent_Template_p_dialog_visibleChange_35_listener($event) {
         \u0275\u0275restoreView(_r1);
         \u0275\u0275twoWayBindingSet(ctx.showTaskHelp, $event) || (ctx.showTaskHelp = $event);
         return \u0275\u0275resetView($event);
       });
-      \u0275\u0275repeaterCreate(36, CompareAiOptionsComponent_For_37_Template, 2, 3, "p", 11, \u0275\u0275repeaterTrackByIndex);
-      \u0275\u0275pipe(38, "translate");
+      \u0275\u0275repeaterCreate(37, CompareAiOptionsComponent_For_38_Template, 2, 3, "p", 11, \u0275\u0275repeaterTrackByIndex);
+      \u0275\u0275pipe(39, "translate");
       \u0275\u0275elementEnd();
     }
     if (rf & 2) {
@@ -14019,27 +14070,27 @@ var CompareAiOptionsComponent = class _CompareAiOptionsComponent {
       \u0275\u0275advance(3);
       \u0275\u0275conditional(ctx.compareService.selectedTask() === "prompts" ? 18 : 19);
       \u0275\u0275advance(2);
-      \u0275\u0275conditional(ctx.compareService.selectedPrompt() === "Tense" ? 20 : -1);
+      \u0275\u0275conditional(ctx.compareService.selectedPrompt() === "Tense" ? 20 : ctx.compareService.selectedPrompt() === "User" ? 21 : -1);
+      \u0275\u0275advance(4);
+      \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(25, 29, "compare.aiOptions.model.header"));
       \u0275\u0275advance(3);
-      \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(24, 29, "compare.aiOptions.model.header"));
-      \u0275\u0275advance(3);
-      \u0275\u0275conditional(ctx.compareService.selectedTask() === "models" ? 26 : 27);
+      \u0275\u0275conditional(ctx.compareService.selectedTask() === "models" ? 27 : 28);
       \u0275\u0275advance(2);
-      \u0275\u0275property("label", \u0275\u0275pipeBind1(29, 31, "compare.aiOptions.send"))("loading", ctx.openrouterService.state().loading);
+      \u0275\u0275property("label", \u0275\u0275pipeBind1(30, 31, "compare.aiOptions.send"))("loading", ctx.openrouterService.state().loading);
       \u0275\u0275advance(6);
       \u0275\u0275styleMap(\u0275\u0275pureFunction0(38, _c15));
-      \u0275\u0275property("header", \u0275\u0275interpolate(\u0275\u0275pipeBind1(35, 33, "compare.aiOptions.comparison.header")));
+      \u0275\u0275property("header", \u0275\u0275interpolate(\u0275\u0275pipeBind1(36, 33, "compare.aiOptions.comparison.header")));
       \u0275\u0275twoWayProperty("visible", ctx.showTaskHelp);
       \u0275\u0275property("appendTo", "body")("breakpoints", \u0275\u0275pureFunction0(39, _c25))("modal", true);
       \u0275\u0275advance(2);
-      \u0275\u0275repeater(\u0275\u0275pipeBind1(38, 35, "compare.aiOptions.comparison.help").split("|"));
+      \u0275\u0275repeater(\u0275\u0275pipeBind1(39, 35, "compare.aiOptions.comparison.help").split("|"));
     }
-  }, dependencies: [CommonModule, NgTemplateOutlet, FormsModule, NgControlStatus, NgModel, AccordionModule, Accordion, AccordionPanel, AccordionHeader, AccordionContent, ButtonModule, Button, DialogModule, Dialog, FieldsetModule, Fieldset, RadioButtonModule, RadioButton, TooltipModule, Tooltip, TranslatePipe], encapsulation: 2, changeDetection: 0 });
+  }, dependencies: [CommonModule, NgTemplateOutlet, FormsModule, DefaultValueAccessor, NgControlStatus, NgModel, AccordionModule, Accordion, AccordionPanel, AccordionHeader, AccordionContent, ButtonModule, Button, DialogModule, Dialog, FieldsetModule, Fieldset, IftaLabelModule, IftaLabel, RadioButtonModule, RadioButton, TextareaModule, Textarea, TooltipModule, Tooltip, TranslatePipe], encapsulation: 2, changeDetection: 0 });
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(CompareAiOptionsComponent, [{
     type: Component,
-    args: [{ selector: "aida-compare-ai-options", imports: [CommonModule, FormsModule, TranslatePipe, AccordionModule, ButtonModule, DialogModule, FieldsetModule, RadioButtonModule, TooltipModule], changeDetection: ChangeDetectionStrategy.OnPush, template: `<div class="flex flex-column justify-content-between gap-2 h-full">
+    args: [{ selector: "aida-compare-ai-options", imports: [CommonModule, FormsModule, TranslatePipe, AccordionModule, ButtonModule, DialogModule, FieldsetModule, IftaLabelModule, RadioButtonModule, TextareaModule, TooltipModule], changeDetection: ChangeDetectionStrategy.OnPush, template: `<div class="flex flex-column justify-content-between gap-2 h-full">
   <div>
     <p class="mt-0">{{ 'compare.aiOptions.description' | translate }}</p>
     <p>
@@ -14098,6 +14149,23 @@ var CompareAiOptionsComponent = class _CompareAiOptionsComponent {
                   <label [for]="'tense' + i" class="cursor-pointer font-semibold">{{ tense.label }}</label>
                 </div>
               }
+            </div>
+          } @else if (compareService.selectedPrompt() === 'User') {
+            <div class="ml-5 mt-2">
+              <p-iftalabel>
+                <textarea
+                  id="userPrompt"
+                  [ngModel]="compareAiService.userDefinedPrompt()"
+                  (ngModelChange)="compareAiService.userDefinedPrompt.set($event)"
+                  class="secondary-outline min-h-6rem"
+                  autoResize="true"
+                  fluid
+                  pTextarea
+                  rows="3"
+                  variant="outlined"
+                ></textarea>
+                <label for="userPrompt">{{ 'compare.aiOptions.prompt.user' | translate }}</label>
+              </p-iftalabel>
             </div>
           }
         </p-accordion-content>
@@ -14188,7 +14256,7 @@ var CompareAiOptionsComponent = class _CompareAiOptionsComponent {
   }], null, null);
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(CompareAiOptionsComponent, { className: "CompareAiOptionsComponent", filePath: "src/app/components/compare/compare-ai-options/compare-ai-options.component.ts", lineNumber: 38 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(CompareAiOptionsComponent, { className: "CompareAiOptionsComponent", filePath: "src/app/components/compare/compare-ai-options/compare-ai-options.component.ts", lineNumber: 40 });
 })();
 
 // src/app/components/compare/compare-tools/compare-tools.component.ts
@@ -14848,4 +14916,4 @@ var CompareComponent = class _CompareComponent {
 export {
   CompareComponent
 };
-//# sourceMappingURL=chunk-4DM5XBEO.js.map
+//# sourceMappingURL=chunk-STI7K4XT.js.map

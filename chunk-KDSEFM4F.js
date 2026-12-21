@@ -5,7 +5,7 @@ import {
   RoleKey,
   RubricKey,
   SkillPromptKey
-} from "./chunk-D2HXD6CF.js";
+} from "./chunk-K42D7U33.js";
 
 // src/app/common/prompts/problems.prompts.ts
 var ProblemPrompts = {
@@ -1000,33 +1000,6 @@ var PagePrompts = {
       }
     }
   },
-  [PagePromptKey.Headings]: {
-    role: RoleKey.ContentDesigner,
-    task: `Structure content into clear, hierarchical headings at h1, h2, h3 and more rarely h4 and h5 levels to improve scannability of the tasks on the page.
-Reorganize content between sections and rewrite where necessary to fit the new semantic structure. Avoid rewriting where possible to keep text like the original.
-Guidelines: 
-Make sure the H1 accurately reflects the content of the whole page.
-Make sure other headings (for example, H2, H3, etc.) accurately describe the content of their section.
-If search terms are provided, try to reflect common terms in the H1 for best SEO practices.
-When writing a heading or subheading, make sure that it:
-\xB7 Gives a clear idea of what follows.
-\xB7 Is short and contains no unnecessary words.
-\xB7 Contains the most relevant terms at the beginning.
-Also ensure that you are meeting the following style requirements:
-\xB7 Do not include punctuation in headings.
-\xB7 Headings should not be questions \u2013 avoid the use of FAQ patterns.
-When thinking of the hierarchy of the headings, apply the following concepts of good information architecture:
-\xB7 Keep the page structure consistent, logical and straightforward.
-\xB7 Categorize the content into tasks the user of the page can complete or things they need to learn about.
-\xB7 Prioritize the content so the most important tasks are easiest to find.
-\xB7 Consider the logical order in which the user of the page will need information as they are learning how to complete the task, giving them information gradually.
-\xB7 If there are multiple tasks on the page, consider which tasks the user needs to complete or understand before they begin another task, and order the headings accordingly.
-\xB7 Do not duplicate sections.
-Tone: use an informative tone while addressing the user directly. Phrase headings where possible as tasks the user of the page can complete or learn about in that section.
-Return only updated HTML code with no other commentary.`,
-    rubric: [RubricKey.NoCommentary, RubricKey.PreserveHtmlStructure],
-    output: OutputKey.Html
-  },
   [PagePromptKey.Doormats]: {
     role: RoleKey.ContentDesigner,
     task: `Return raw HTML only. Return the full HTML input with only the authorized doormat sections and generated feature descriptions updated. Do not return JSON, Markdown, schema-shaped output, or explanatory text. Preserve page title, alerts, headings, Fieldflow controls, and all unrelated page HTML exactly as provided.
@@ -1169,6 +1142,33 @@ follow the loaded resource.
     output: OutputKey.Html,
     available: true
   },
+  [PagePromptKey.Headings]: {
+    role: RoleKey.ContentDesigner,
+    task: `Structure content into clear, hierarchical headings at h1, h2, h3 and more rarely h4 and h5 levels to improve scannability of the tasks on the page.
+Reorganize content between sections and rewrite where necessary to fit the new semantic structure. Avoid rewriting where possible to keep text like the original.
+Guidelines: 
+Make sure the H1 accurately reflects the content of the whole page.
+Make sure other headings (for example, H2, H3, etc.) accurately describe the content of their section.
+If search terms are provided, try to reflect common terms in the H1 for best SEO practices.
+When writing a heading or subheading, make sure that it:
+\xB7 Gives a clear idea of what follows.
+\xB7 Is short and contains no unnecessary words.
+\xB7 Contains the most relevant terms at the beginning.
+Also ensure that you are meeting the following style requirements:
+\xB7 Do not include punctuation in headings.
+\xB7 Headings should not be questions \u2013 avoid the use of FAQ patterns.
+When thinking of the hierarchy of the headings, apply the following concepts of good information architecture:
+\xB7 Keep the page structure consistent, logical and straightforward.
+\xB7 Categorize the content into tasks the user of the page can complete or things they need to learn about.
+\xB7 Prioritize the content so the most important tasks are easiest to find.
+\xB7 Consider the logical order in which the user of the page will need information as they are learning how to complete the task, giving them information gradually.
+\xB7 If there are multiple tasks on the page, consider which tasks the user needs to complete or understand before they begin another task, and order the headings accordingly.
+\xB7 Do not duplicate sections.
+Tone: use an informative tone while addressing the user directly. Phrase headings where possible as tasks the user of the page can complete or learn about in that section.
+Return only updated HTML code with no other commentary.`,
+    rubric: [RubricKey.NoCommentary, RubricKey.PreserveHtmlStructure],
+    output: OutputKey.Html
+  },
   [PagePromptKey.PlainLanguage]: {
     role: RoleKey.ContentDesigner,
     task: `Your primary function is to help web publishers rewrite technical content to be easy to understand for the general public.
@@ -1213,6 +1213,13 @@ Return only updated HTML code with no other commentary.`,
     rubric: [RubricKey.NoCommentary, RubricKey.PreserveHtmlStructure],
     output: OutputKey.Html,
     available: true
+  },
+  [PagePromptKey.User]: {
+    role: RoleKey.HTMLeditor,
+    task: ``,
+    rubric: [RubricKey.NoCommentary, RubricKey.PreserveHtmlStructure],
+    output: OutputKey.Html,
+    available: true
   }
 };
 
@@ -1221,4 +1228,4 @@ export {
   SkillPrompts,
   PagePrompts
 };
-//# sourceMappingURL=chunk-PR24WWHF.js.map
+//# sourceMappingURL=chunk-KDSEFM4F.js.map
