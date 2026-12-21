@@ -345,6 +345,7 @@ export class DoormatAnalysisService {
           requirements: [
             'Include every expected doormat in this section exactly once, even when it has no issues.',
             'Include every required issue decision for every doormat.',
+            'Include a non-empty reason in every issue_decisions item.',
             'For description-repeats-link-text, include and repair link_meaning, description_meaning, description_added_information, and adds_distinct_information so they agree with the decision and issues array.',
             'Use only issue category IDs from the supplied taxonomy.',
             'Use the authoritative section index for every section issue.',
