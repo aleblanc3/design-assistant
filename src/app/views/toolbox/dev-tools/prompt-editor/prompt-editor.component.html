@@ -380,9 +380,9 @@
                         <h3>{{ doormatContractHeading }}</h3>
                         <p-iftalabel>
                           <textarea
+                            id="doormat_analysis_contract_instruction"
                             [(ngModel)]="doormatAnalysisPipeline.contractInstruction"
                             [autoResize]="true"
-                            id="doormat_analysis_contract_instruction"
                             (ngModelChange)="updateDiff()"
                             class="rewrite-prompt-editor"
                             fluid
@@ -437,12 +437,7 @@
                         @if (prompt.enumKey === 'DoormatIssues') {
                           <h3>{{ doormatOutputSchemaHeading }}</h3>
                         }
-                        <p-fieldset
-                          [collapsed]="false"
-                          [legend]="'aiPrompt.component.jsonSchema' | translate"
-                          [toggleable]="true"
-                          styleClass="secondary-outline"
-                        >
+                        <p-fieldset [collapsed]="false" [legend]="'aiPrompt.component.jsonSchema' | translate" [toggleable]="true" styleClass="secondary-outline">
                           <pre class="prompt-preview prompt-preview-sized">{{ prompt.promptText.jsonSchema }}</pre>
                         </p-fieldset>
                       } @else {
@@ -466,8 +461,8 @@
                       <div class="compact-prompt-editor">
                         <h3>{{ doormatIssueOwnershipHeading }}</h3>
                         <textarea
-                          [attr.aria-label]="'dev.prompts.doormatIssues.issueOwnership' | translate"
                           [(ngModel)]="doormatAnalysisPipeline.issueOwnershipInstruction"
+                          [attr.aria-label]="'dev.prompts.doormatIssues.issueOwnership' | translate"
                           [autoResize]="true"
                           (ngModelChange)="updateDiff()"
                           class="rewrite-prompt-editor"
@@ -478,8 +473,8 @@
 
                         <h3>{{ doormatReportLanguageHeading }}</h3>
                         <textarea
-                          [attr.aria-label]="'dev.prompts.doormatIssues.reportLanguage' | translate"
                           [(ngModel)]="doormatAnalysisPipeline.reportLanguageInstruction"
+                          [attr.aria-label]="'dev.prompts.doormatIssues.reportLanguage' | translate"
                           [autoResize]="true"
                           (ngModelChange)="updateDiff()"
                           class="rewrite-prompt-editor"

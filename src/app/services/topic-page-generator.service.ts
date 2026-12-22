@@ -45,8 +45,8 @@ export class TopicPageGeneratorService {
     const doormats = this.doormatsHtml(section('doormats').slice(0, 9), language, this.fieldflowHtmlByUrl(source, plan.rootUrl));
     const focusOn = this.focusOnHtml(section('focusOn').slice(0, 6), language);
     const featureItems = section('features').slice(0, TOPIC_PAGE_SECTION_LIMITS.features);
-    const allowSocial = this.isHighLevelTopicPage(plan);
-    const allowContributor = this.shouldIncludeContributor(plan);
+    const allowSocial = plan.includeSocialMedia === true;
+    const allowContributor = plan.includeContributors === true;
     const inlineSocial = featureItems.length === 2 && allowSocial && !allowContributor;
     const features = this.featuresHtml(featureItems, language, source, inlineSocial, plan.rootUrl);
     const footer = this.topicFooterHtml(language, allowContributor, allowSocial && !inlineSocial);
@@ -338,25 +338,6 @@ export class TopicPageGeneratorService {
       '  </ul>',
       '</section>',
     ].join('\n');
-  }
-
-  private isHighLevelTopicPage(plan: TopicPagePlan): boolean {
-    return !!plan.breadcrumb.length && plan.breadcrumb.length + 1 <= 5;
-  }
-
-  private shouldIncludeContributor(plan: TopicPagePlan): boolean {
-    if (plan.breadcrumb.length < 2) return false;
-    const first = this.normalizeBreadcrumbLabel(plan.breadcrumb[0]?.label);
-    const second = this.normalizeBreadcrumbLabel(plan.breadcrumb[1]?.label);
-    return first === 'canada.ca' && (second === 'taxes' || second === 'impots');
-  }
-
-  private normalizeBreadcrumbLabel(value: string | undefined): string {
-    return (value ?? '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .trim()
-      .toLowerCase();
   }
 
   private normalizeUrl(value: string): string {
