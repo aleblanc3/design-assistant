@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 
 import { OpenRouterService } from '../../../../services/ai/openrouter.service';
-import { FetchService } from '../../../../services/fetch.service';
+import { FetchService, PageContentAndStatus } from '../../../../services/fetch.service';
 
 import { getAnchorLinkContext, getCanadaLinkContext, LinkContext } from '../../../../utilities/html/extract-content.util';
 import { is404, normalizeUrl } from '../../../../utilities/html/link.util';
@@ -26,16 +26,16 @@ export class LinkTextCheckerService {
   private readonly fetchService = inject(FetchService);
   private readonly openRouterService = inject(OpenRouterService);
 
-  /** Fetched pages for the current report, so several anchors on one page cost one fetch */
-  private readonly docCache = new Map<string, Promise<{ doc: Document; finalUrl: string; status: number } | null>>();
+  /** Cached page content and status for the current report so only 1 fetch is needed per page */
+  private readonly docCache = new Map<string, Promise<PageContentAndStatus | null>>();
 
-  /** Clear between reports so pages are refetched */
+  /** Clears cached page content */
   public clearCache(): void {
     this.docCache.clear();
   }
 
   /** Retrieves a doc from the cache or fetches it if missing */
-  private async getPage(url: string): Promise<{ doc: Document; finalUrl: string; status: number } | null> {
+  private async getPage(url: string): Promise<PageContentAndStatus | null> {
     let page = this.docCache.get(url);
     if (!page) {
       page = this.fetchService.fetchContentAndStatus(url, 'both', 3, 'none', true).catch(() => null);
