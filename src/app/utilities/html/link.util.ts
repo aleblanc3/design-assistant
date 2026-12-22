@@ -63,6 +63,7 @@ export function normalizeUrl(input: string): string {
   // Fix malformed protocol and missing www.
   url = url.replace(/^(https?)\/\//i, '$1://');
   url = url.replace(/^(https?:\/\/)canada\.ca\//i, '$1www.canada.ca/');
+  url = url.replace(/^(http):/i, '$1s:');
 
   // Fix domain
   url = url.replaceAll('/content/canadasite', '');

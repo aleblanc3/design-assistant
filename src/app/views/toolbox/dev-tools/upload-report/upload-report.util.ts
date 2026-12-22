@@ -217,7 +217,8 @@ export function extractNoindexPages(rows: Record<string, string>[]): NoindexPage
 export function extractVisits(rows: Record<string, string>[]): VisitEntry[] {
   const entries: VisitEntry[] = [];
   for (const row of rows) {
-    const url = row['URL']?.trim();
+    const rawUrl = row['URL']?.trim();
+    const url = rawUrl ? normalizeUrl(rawUrl) : '';
     const statuses = (row['Page status'] ?? '').split(',').map((s) => s.trim().toLowerCase());
     if (!url || !statuses.includes('live')) continue;
     const visits = parseInt((row['Visits'] ?? '').replace(/,/g, ''), 10);
