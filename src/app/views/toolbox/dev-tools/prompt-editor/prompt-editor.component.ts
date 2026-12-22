@@ -373,6 +373,10 @@ export class PromptEditorComponent {
     return PagePrompts[PagePromptKey.AlertRewrite].pipeline;
   }
 
+  protected get doormatAnalysisPipeline() {
+    return ProblemPrompts[ProblemPromptKey.DoormatIssues].pipeline!;
+  }
+
   protected readonly skillSeverityOptions = [
     { value: 'must', label: marker('dev.prompts.skills.severity.must') },
     { value: 'should', label: marker('dev.prompts.skills.severity.should') },
@@ -400,12 +404,24 @@ export class PromptEditorComponent {
   });
   private readonly alertRewriteOutputSchemaErrors = signal<Record<string, string>>({});
   protected readonly hasInvalidAlertRewriteOutputSchema = computed(() => Object.keys(this.alertRewriteOutputSchemaErrors()).length > 0);
+  private readonly doormatAnalysisJsonDrafts = signal<Record<string, string>>({
+    ...Object.fromEntries(Object.entries(this.doormatAnalysisPipeline.modelContract).map(([key, value]) => [`contract:${key}`, JSON.stringify(value, null, 2)])),
+    ...Object.fromEntries(this.doormatAnalysisPipeline.modelIssueCategories.map((category, index) => [`category:${index}`, JSON.stringify(category, null, 2)])),
+  });
+  private readonly doormatAnalysisJsonErrors = signal<Record<string, string>>({});
+  protected readonly hasInvalidDoormatAnalysisJson = computed(() => Object.keys(this.doormatAnalysisJsonErrors()).length > 0);
 
   protected get alertRewritePipelineGroups(): PromptPipelineGroup[] {
     return this.buildAlertRewritePipelineGroups();
   }
   protected get alertProblemsSections(): PromptPipelineSection[] {
     return this.buildAlertProblemsSections();
+  }
+  protected get doormatModelContractEntries(): { key: string; value: Record<string, unknown> }[] {
+    return Object.entries(this.doormatAnalysisPipeline.modelContract).map(([key, value]) => ({ key, value: value as Record<string, unknown> }));
+  }
+  protected get doormatModelIssueCategories(): Record<string, unknown>[] {
+    return this.doormatAnalysisPipeline.modelIssueCategories;
   }
   protected readonly alertRewriteExamples = AlertRewriteExamples;
 
@@ -503,6 +519,11 @@ export class PromptEditorComponent {
   protected isLongProblemPrompt(enumKey: string): boolean {
     return enumKey === 'AlertsProblems' || enumKey === 'DoormatIssues' || enumKey === 'Doormats';
   }
+
+  protected isReadOnlyProblemSchema(enumKey: string): boolean {
+    return enumKey === 'AlertsProblems' || enumKey === 'DoormatIssues';
+  }
+
   protected readonly selectedPromptIsSkill = computed(() => {
     const selected = this.selectedPrompt();
     return !!selected && this.isPromptSkill(selected);
@@ -763,6 +784,48 @@ export class PromptEditorComponent {
       delete updated[optionKey];
       return updated;
     });
+    void this.updateDiff();
+  }
+
+  protected getDoormatAnalysisJsonDraft(key: string): string {
+    return this.doormatAnalysisJsonDrafts()[key] ?? '';
+  }
+
+  protected getDoormatAnalysisJsonError(key: string): string | undefined {
+    return this.doormatAnalysisJsonErrors()[key];
+  }
+
+  protected updateDoormatAnalysisJson(key: string, value: string): void {
+    this.doormatAnalysisJsonDrafts.update((drafts) => ({ ...drafts, [key]: value }));
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      this.doormatAnalysisJsonErrors.update((errors) => ({ ...errors, [key]: 'dev.prompts.doormatIssues.invalidJson' }));
+      return;
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      this.doormatAnalysisJsonErrors.update((errors) => ({ ...errors, [key]: 'dev.prompts.doormatIssues.invalidJson' }));
+      return;
+    }
+
+    if (key.startsWith('contract:')) {
+      this.doormatAnalysisPipeline.modelContract[key.slice('contract:'.length)] = parsed as Record<string, unknown>;
+    } else {
+      const categoryIndex = Number(key.slice('category:'.length));
+      this.doormatAnalysisPipeline.modelIssueCategories[categoryIndex] = parsed as Record<string, unknown>;
+    }
+    this.doormatAnalysisJsonErrors.update((errors) => {
+      const updated = { ...errors };
+      delete updated[key];
+      return updated;
+    });
+    void this.updateDiff();
+  }
+
+  protected updateDoormatJsonOnlyInstruction(index: number, value: string): void {
+    this.doormatAnalysisPipeline.jsonOnlyInstructions[index] = value;
     void this.updateDiff();
   }
 

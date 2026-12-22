@@ -375,21 +375,133 @@
                       </p-iftalabel>
                     }
 
+                    @if (prompt.enumKey === 'DoormatIssues') {
+                      <div class="compact-prompt-editor">
+                        <h3>{{ doormatAnalysisPipeline.contractHeading }}</h3>
+                        <p-iftalabel>
+                          <textarea
+                            [(ngModel)]="doormatAnalysisPipeline.contractInstruction"
+                            [autoResize]="true"
+                            id="doormat_analysis_contract_instruction"
+                            (ngModelChange)="updateDiff()"
+                            class="rewrite-prompt-editor"
+                            fluid
+                            pTextarea
+                            rows="2"
+                          ></textarea>
+                          <label for="doormat_analysis_contract_instruction">{{ 'dev.prompts.doormatIssues.contractInstruction' | translate }}</label>
+                        </p-iftalabel>
+                        @for (entry of doormatModelContractEntries; track entry.key) {
+                          <h4>{{ 'dev.prompts.doormatIssues.contract.' + entry.key | translate }}</h4>
+                          <p-iftalabel>
+                            <textarea
+                              [autoResize]="true"
+                              [id]="'doormat_analysis_contract_' + entry.key"
+                              [ngModel]="getDoormatAnalysisJsonDraft('contract:' + entry.key)"
+                              (ngModelChange)="updateDoormatAnalysisJson('contract:' + entry.key, $event)"
+                              class="rewrite-prompt-editor"
+                              fluid
+                              pTextarea
+                              rows="3"
+                            ></textarea>
+                            <label [for]="'doormat_analysis_contract_' + entry.key">{{ entry.key }}</label>
+                          </p-iftalabel>
+                          @if (getDoormatAnalysisJsonError('contract:' + entry.key); as errorKey) {
+                            <p-message severity="error">{{ errorKey | translate }}</p-message>
+                          }
+                        }
+
+                        <h3>{{ 'dev.prompts.doormatIssues.modelIssueCategories' | translate }}</h3>
+                        @for (category of doormatModelIssueCategories; track category['id']; let categoryIndex = $index) {
+                          <h4>{{ category['label'] }} — {{ category['id'] }}</h4>
+                          <p-iftalabel>
+                            <textarea
+                              [autoResize]="true"
+                              [id]="'doormat_analysis_category_' + categoryIndex"
+                              [ngModel]="getDoormatAnalysisJsonDraft('category:' + categoryIndex)"
+                              (ngModelChange)="updateDoormatAnalysisJson('category:' + categoryIndex, $event)"
+                              class="rewrite-prompt-editor"
+                              fluid
+                              pTextarea
+                              rows="3"
+                            ></textarea>
+                            <label [for]="'doormat_analysis_category_' + categoryIndex">{{ 'dev.prompts.doormatIssues.issueCategory' | translate }}</label>
+                          </p-iftalabel>
+                          @if (getDoormatAnalysisJsonError('category:' + categoryIndex); as errorKey) {
+                            <p-message severity="error">{{ errorKey | translate }}</p-message>
+                          }
+                        }
+                      </div>
+                    }
+
                     <!-- JSON schema -->
                     @if (prompt.promptText.output === OutputKey.Json) {
-                      <p-iftalabel>
+                      @if (isReadOnlyProblemSchema(prompt.enumKey)) {
+                        <p-fieldset [collapsed]="false" [legend]="'aiPrompt.component.jsonSchema' | translate" [toggleable]="true" styleClass="secondary-outline">
+                          <pre class="prompt-preview prompt-preview-sized">{{ prompt.promptText.jsonSchema }}</pre>
+                        </p-fieldset>
+                      } @else {
+                        <p-iftalabel>
+                          <textarea
+                            [(ngModel)]="prompt.promptText.jsonSchema"
+                            [autoResize]="!isLongProblemPrompt(prompt.enumKey)"
+                            [class.prompt-content-sized]="isLongProblemPrompt(prompt.enumKey)"
+                            [id]="prompt.enumKey + '_jsonSchema'"
+                            (ngModelChange)="updateDiff()"
+                            fluid
+                            pTextarea
+                            rows="2"
+                          ></textarea>
+                          <label [for]="prompt.enumKey + '_jsonSchema'">{{ 'aiPrompt.component.jsonSchema' | translate }}</label>
+                        </p-iftalabel>
+                      }
+                    }
+
+                    @if (prompt.enumKey === 'DoormatIssues') {
+                      <div class="compact-prompt-editor">
+                        <h3>{{ doormatAnalysisPipeline.issueOwnershipHeading }}</h3>
                         <textarea
-                          [(ngModel)]="prompt.promptText.jsonSchema"
-                          [autoResize]="!isLongProblemPrompt(prompt.enumKey)"
-                          [class.prompt-content-sized]="isLongProblemPrompt(prompt.enumKey)"
-                          [id]="prompt.enumKey + '_jsonSchema'"
+                          [attr.aria-label]="'dev.prompts.doormatIssues.issueOwnership' | translate"
+                          [(ngModel)]="doormatAnalysisPipeline.issueOwnershipInstruction"
+                          [autoResize]="true"
                           (ngModelChange)="updateDiff()"
+                          class="rewrite-prompt-editor"
                           fluid
                           pTextarea
                           rows="2"
                         ></textarea>
-                        <label [for]="prompt.enumKey + '_jsonSchema'">{{ 'aiPrompt.component.jsonSchema' | translate }}</label>
-                      </p-iftalabel>
+
+                        <h3>{{ doormatAnalysisPipeline.reportLanguageHeading }}</h3>
+                        <textarea
+                          [attr.aria-label]="'dev.prompts.doormatIssues.reportLanguage' | translate"
+                          [(ngModel)]="doormatAnalysisPipeline.reportLanguageInstruction"
+                          [autoResize]="true"
+                          (ngModelChange)="updateDiff()"
+                          class="rewrite-prompt-editor"
+                          fluid
+                          pTextarea
+                          rows="2"
+                        ></textarea>
+
+                        <h3>{{ 'dev.prompts.doormatIssues.jsonOnlyInstructions' | translate }}</h3>
+                        @for (instruction of doormatAnalysisPipeline.jsonOnlyInstructions; track $index; let instructionIndex = $index) {
+                          <p-iftalabel>
+                            <textarea
+                              [autoResize]="true"
+                              [id]="'doormat_analysis_json_instruction_' + instructionIndex"
+                              [ngModel]="instruction"
+                              (ngModelChange)="updateDoormatJsonOnlyInstruction(instructionIndex, $event)"
+                              class="rewrite-prompt-editor"
+                              fluid
+                              pTextarea
+                              rows="2"
+                            ></textarea>
+                            <label [for]="'doormat_analysis_json_instruction_' + instructionIndex">
+                              {{ 'dev.prompts.alertRewrite.instructionLabel' | translate: { number: instructionIndex + 1 } }}
+                            </label>
+                          </p-iftalabel>
+                        }
+                      </div>
                     }
                   }
                 }
@@ -621,7 +733,10 @@
           <!--Open PR-->
           <p-button
             [disabled]="
-              !signInService.user() || (isExamplesTab(tabs[selectedPromptTab()]) && hasInvalidExampleJson()) || (tabs[selectedPromptTab()].tool === 'Page' && hasInvalidAlertRewriteOutputSchema())
+              !signInService.user() ||
+              (isExamplesTab(tabs[selectedPromptTab()]) && hasInvalidExampleJson()) ||
+              (tabs[selectedPromptTab()].tool === 'Page' && hasInvalidAlertRewriteOutputSchema()) ||
+              (tabs[selectedPromptTab()].tool === 'Problem' && hasInvalidDoormatAnalysisJson())
             "
             [label]="'common.openPR' | translate"
             (onClick)="openPullRequest(tabs[selectedPromptTab()])"
