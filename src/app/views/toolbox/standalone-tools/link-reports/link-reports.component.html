@@ -135,7 +135,7 @@
                               }
                               @case ('linkContext') {
                                 @let context = row[col.field];
-                                @if (context.title) {
+                                @if (context?.title) {
                                   {{ context.title }}
                                 } @else {
                                   <i class="pi pi-minus text-color-secondary text-2xl"></i>
@@ -145,15 +145,24 @@
                                 @let path = row[col.field];
                                 @if (path) {
                                   @if (path.multipleTexts) {
-                                    <div>Multiple link texts</div>
+                                    <div>{{ 'linkReports.problem.multipleTextsForLink' | translate }}</div>
                                   }
                                   @if (path.sharedWith.length) {
-                                    <div>Link text also used by:</div>
+                                    <div>{{ 'linkReports.problem.multipleLinksForTextLeadin' | translate }}</div>
                                     <ul class="m-0 pl-4">
                                       @for (path of path.sharedWith; track path) {
                                         <li>{{ path }}</li>
                                       }
                                     </ul>
+                                  }
+                                  @if (path.notFound) {
+                                    <div><p-tag [value]="'linkReports.problem.notFound' | translate" severity="danger" /></div>
+                                  }
+                                  @if (path.redirectedTo) {
+                                    <div>{{ 'linkReports.problem.redirectsTo' | translate }} {{ path.redirectedTo }}</div>
+                                  }
+                                  @if (path.anchorMissing) {
+                                    <div><p-tag [value]="'linkReports.problem.anchorMissing' | translate" severity="warn" /></div>
                                   }
                                 } @else {
                                   <i class="pi pi-minus text-color-secondary text-2xl"></i>

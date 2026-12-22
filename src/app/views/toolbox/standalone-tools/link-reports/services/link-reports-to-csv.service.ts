@@ -2,6 +2,8 @@ import { inject, Injectable } from '@angular/core';
 
 import { TranslateService } from '@ngx-translate/core';
 
+import { LinkTextProblem } from './link-reports.component';
+
 export interface CsvColumn {
   header: string; // translation key!
   field: string;
@@ -43,8 +45,16 @@ export class LinkReportToCsvService {
     if (type === 'status') return this.translate.instant(`linkReports.status.${value}`);
     if (type === 'linkContext') return (value as { title?: string }).title ?? '';
     if (type === 'textProblem') {
-      const { multipleTexts, sharedWith } = value as { multipleTexts: boolean; sharedWith: string[] };
-      return [multipleTexts ? 'Multiple link texts' : '', sharedWith.length ? `Also used by: ${sharedWith.join('; ')}` : ''].filter(Boolean).join(' | ');
+      const { multipleTexts, sharedWith, anchorMissing, notFound, redirectedTo } = value as LinkTextProblem;
+      return [
+        notFound ? this.translate.instant(`linkReports.problem.notFound`) : '',
+        redirectedTo ? `${this.translate.instant(`linkReports.problem.redirectsTo`)} ${redirectedTo}` : '',
+        anchorMissing ? this.translate.instant('linkReports.problem.anchorMissing') : '',
+        multipleTexts ? this.translate.instant('linkReports.problem.multipleTextsForLink') : '',
+        sharedWith.length ? `${this.translate.instant('linkReports.problem.multipleLinksForTextLeadin')} ${sharedWith.join('; ')}` : '',
+      ]
+        .filter(Boolean)
+        .join(' | ');
     }
     if (type === 'aiVerdict') {
       if (typeof value === 'string') return value; // pending / loading

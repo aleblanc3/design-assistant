@@ -6,7 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 export type LinkKind = 'main' | 'breadcrumb';
-export type TargetState = 'published' | 'unpublished' | 'notInSitemap';
+export type TargetState = 'published' | 'unpublished' | 'notFound' | 'notInSitemap';
 
 /** One page of a list (backend caps a page to 2000 items to keep under 6MB transfer limit).
  *  `nextCursor` is present when more pages remain. Pass it back to get the next page.
@@ -27,16 +27,36 @@ export interface PageItem {
   unpublishedAt?: string;
 }
 
+export interface LinkTarget {
+  text: string;
+  hash?: string; // anchor, without '#'
+  query?: string; // query string, without '?'
+}
+
+/** One row per destination + anchor, each with the link texts used for that anchor */
+export function splitByAnchor<T extends { links: LinkTarget[] }>(row: T): (T & { hash?: string; texts: string[] })[] {
+  const byHash = new Map<string, Set<string>>();
+  for (const { text, hash } of row.links) {
+    const key = hash ?? '';
+    byHash.set(key, (byHash.get(key) ?? new Set()).add(text));
+  }
+  return [...byHash].map(([hash, texts]) => ({ ...row, hash: hash || undefined, texts: [...texts] }));
+}
+
 export interface Referrer {
   kind: LinkKind;
   fromPath: string;
   texts: string[]; // array of link text used on the referring page
+  links: LinkTarget[];
+  position?: number;
 }
 
 export interface OutgoingLink {
   kind: LinkKind;
   toPath: string;
   texts: string[];
+  links: LinkTarget[];
+  position?: number;
   state: TargetState;
 }
 
