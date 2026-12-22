@@ -3,7 +3,8 @@ import { inject, Injectable } from '@angular/core';
 import { OpenRouterService } from '../../../../services/ai/openrouter.service';
 import { FetchService } from '../../../../services/fetch.service';
 
-import { getCanadaLinkContext, LinkContext } from '../../../../utilities/html/extract-content.util';
+import { getAnchorLinkContext, getCanadaLinkContext, LinkContext } from '../../../../utilities/html/extract-content.util';
+import { is404, normalizeUrl } from '../../../../utilities/html/link.util';
 
 import { ToolsPromptKey } from '../../../../common/prompts/prompt.model';
 
@@ -25,13 +26,38 @@ export class LinkTextCheckerService {
   private readonly fetchService = inject(FetchService);
   private readonly openRouterService = inject(OpenRouterService);
 
+  /** Fetched pages for the current report, so several anchors on one page cost one fetch */
+  private readonly docCache = new Map<string, Promise<{ doc: Document; finalUrl: string; status: number } | null>>();
+
+  /** Clear between reports so pages are refetched */
+  public clearCache(): void {
+    this.docCache.clear();
+  }
+
+  /** Retrieves a doc from the cache or fetches it if missing */
+  private async getPage(url: string): Promise<{ doc: Document; finalUrl: string; status: number } | null> {
+    let page = this.docCache.get(url);
+    if (!page) {
+      page = this.fetchService.fetchContentAndStatus(url, 'both', 3, 'none', true).catch(() => null);
+      this.docCache.set(url, page);
+    }
+    return page;
+  }
+
   /** Step 1: Fetch & extract link context from a Canada.ca page (H1 + intro)
    * @Returns {@link LinkContext} or null
    */
-  async extractLinkContext(url: string): Promise<LinkContext | null> {
+  async extractLinkContext(url: string, hash?: string): Promise<LinkContext | null> {
     try {
-      const doc = await this.fetchService.fetchContent(url);
-      return getCanadaLinkContext(doc);
+      const page = await this.getPage(url);
+      if (!page) return null;
+
+      const notFound = is404(page.status, page.finalUrl);
+      if (notFound) return { source: hash ? 'anchor' : 'canada', title: null, intro: null, httpStatus: page.status, notFound: true };
+
+      const redirectedTo = normalizeUrl(page.finalUrl) !== normalizeUrl(url) ? page.finalUrl : undefined;
+      const context = hash ? getAnchorLinkContext(page.doc, hash) : getCanadaLinkContext(page.doc);
+      return { ...context, httpStatus: page.status, redirectedTo };
     } catch {
       return null;
     }
@@ -44,7 +70,12 @@ export class LinkTextCheckerService {
   public judgeExactMatch(sourceLinkText: string, destContext: LinkContext): AiVerdict | null {
     const norm = (s: string | null | undefined) => (s ?? '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
     return sourceLinkText && norm(sourceLinkText) === norm(destContext.title)
-      ? { verdict: 'match', confidence: 1, matchedFields: ['h1'], rationale: 'Link text exactly matches the destination h1.' }
+      ? {
+          verdict: 'match',
+          confidence: 1,
+          matchedFields: [destContext.source === 'anchor' ? 'headings' : 'h1'],
+          rationale: destContext.source === 'anchor' ? 'Link text exactly matches the heading the anchor points to.' : 'Link text exactly matches the destination h1.',
+        }
       : null;
   }
 

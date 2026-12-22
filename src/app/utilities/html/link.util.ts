@@ -110,6 +110,7 @@ export function normalizeUrl(input: string): string {
  * Include UI lang if generating a UPD URL
  */
 export function generateUrl(path: string, version: UrlVersion = 'live', owner?: string, repo?: string, uiLang?: string): string {
+  path = path.replace(/^\/+/, '');
   const repoDomain = owner === 'cra-proto' ? 'https://cra-test-arc.canada.ca' : owner === 'gc-proto' ? 'https://test.canada.ca' : `https://${owner}.github.io`;
   switch (version) {
     case 'live':
@@ -145,6 +146,11 @@ export function isValidUrl(value: string | undefined | null): value is string {
   } catch {
     return false;
   }
+}
+
+/** Checks if a page is unavailable (any non-2xx status or the 404.html redirect) */
+export function is404(status: number, finalUrl: string): boolean {
+  return status < 200 || status >= 300 || new URL(finalUrl).pathname.endsWith('/404.html');
 }
 
 /** Get url language (returns en, fr, or null) */
