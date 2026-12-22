@@ -7,7 +7,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { OpenRouterService } from '../../../../../services/ai/openrouter.service';
 import { UpdService } from '../../../../../services/data-sources/upd.service';
-import { FetchService } from '../../../../../services/fetch.service';
+import { FetchService, PageContentAndStatus } from '../../../../../services/fetch.service';
 import { ProjectCacheService } from '../../../../../services/project-cache.service';
 import { ProjectStateService } from '../../../../../services/project-state.service';
 import { DoormatService } from './doormat.service';
@@ -776,7 +776,7 @@ export class DoormatAnalysisService {
     try {
       const hostname = new URL(url).hostname.toLowerCase();
       const isLegacyRedirect = hostname === 'cra-arc.gc.ca' || hostname === 'www.cra-arc.gc.ca';
-      let response: { doc: Document; finalUrl: string; status: number };
+      let response: PageContentAndStatus;
       if (isLegacyRedirect) {
         try {
           response = await this.fetchService.fetchLegacyRedirectContentAndStatus(url, 1, 'none');
