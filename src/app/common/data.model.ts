@@ -245,7 +245,6 @@ export interface TopicPagePlan {
   crawledAt: string;
   sourceLanguage: 'en' | 'fr';
   includeHeroImage?: boolean;
-  includeContributors?: boolean;
   includeSocialMedia?: boolean;
   existingTopicPage: boolean;
   visitsLoaded: boolean;
