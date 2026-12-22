@@ -1,9 +1,6 @@
-import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 
 import { TranslateService } from '@ngx-translate/core';
-
-import { firstValueFrom } from 'rxjs';
 
 import { OpenRouterService } from '../../../../../services/ai/openrouter.service';
 import { UpdService } from '../../../../../services/data-sources/upd.service';
@@ -39,10 +36,6 @@ interface DoormatTaxonomy {
     issue_ids?: unknown;
   };
   [key: string]: unknown;
-}
-
-interface LoadedDoormatIssueAssets {
-  taxonomy: DoormatTaxonomy;
 }
 
 interface DestinationContext {
@@ -134,10 +127,32 @@ const LOCALLY_DERIVED_ISSUE_IDS = new Set([
   'inconsistent-link-name-style',
   'link-name-too-different-from-destination-title',
 ]);
+const LOCALLY_DERIVED_ISSUE_LABELS = [
+  'Broken link',
+  'Redirected link',
+  'Heading link is split',
+  'Doormat contains extra links',
+  'Link too long',
+  'Link name too different from destination',
+  'Doormat link in Most requested',
+  'Link ends with punctuation',
+  'Inconsistent link name style',
+  'Doormat has at least one content gap',
+  'Missing description',
+  'Description too long',
+  'Repeated description opening',
+  'Mixed link styles in section',
+  'Description ends with punctuation',
+  'Description starts with first or second person',
+  'Unfamiliar acronym is not introduced',
+  'Description contains a link',
+  'Potentially missing a doormat',
+  'Non-child-page doormat',
+  'Too many doormats',
+];
 
 @Injectable({ providedIn: 'root' })
 export class DoormatAnalysisService {
-  private readonly http = inject(HttpClient);
   private readonly openRouter = inject(OpenRouterService);
   private readonly fetchService = inject(FetchService);
   private readonly projectCache = inject(ProjectCacheService);
@@ -145,7 +160,6 @@ export class DoormatAnalysisService {
   private readonly updService = inject(UpdService);
   private readonly doormatService = inject(DoormatService);
   private readonly translate = inject(TranslateService);
-  private assetsPromise?: Promise<LoadedDoormatIssueAssets>;
   private readonly destinationContextCache = new Map<string, Promise<DestinationContext>>();
   private readonly translationRunIds = new Map<string, number>();
   private readonly frenchTranslationStates = signal<Record<string, { runId: number; status: DoormatFrenchTranslationStatus }>>({});
@@ -242,11 +256,11 @@ export class DoormatAnalysisService {
     const sourceDocument = this.doormatService.parseHtmlDocument(sourceHtml);
     localAnalysis.findings = this.doormatService.findDeterministicIssues(localAnalysis.summaries, sourceDocument ?? undefined, localAnalysis.language);
 
-    const assets = await this.loadAssets();
+    const taxonomy = this.getTaxonomy();
     const payload = await this.buildPayload(localAnalysis, pageUrl, false, sourceVersion);
     const liveMetadataPayload = sourceVersion && sourceVersion !== 'live' ? await this.buildPayload(localAnalysis, pageUrl) : payload;
     const systemPrompt = this.buildAnalysisSystemPrompt();
-    const sectionAnalysis = await this.requestModelAnalysisBySection(systemPrompt, payload, localAnalysis, assets.taxonomy, preferredModel);
+    const sectionAnalysis = await this.requestModelAnalysisBySection(systemPrompt, payload, localAnalysis, taxonomy, preferredModel);
     const responseText = sectionAnalysis.responseText;
     if (!responseText) {
       const fallbackFindings = await this.applyDestinationMetadata(
@@ -271,7 +285,7 @@ export class DoormatAnalysisService {
         .map((finding) => finding.doormatIndex)
         .filter((index): index is number => !!index),
     );
-    const modelFindings = this.parseModelFindings(responseText, localAnalysis, assets.taxonomy, payload, contentGapIndexes);
+    const modelFindings = this.parseModelFindings(responseText, localAnalysis, taxonomy, payload, contentGapIndexes);
     const localContextFindings = [
       ...this.buildTransportFindings(localAnalysis, liveMetadataPayload),
       ...this.buildIaFindings(localAnalysis, sourceHtml, pagePath, pageUrl),
@@ -407,7 +421,7 @@ export class DoormatAnalysisService {
   }
 
   private async prepareSectionResponse(responseText: string, sectionIndex: number, summaries: DoormatSummary[], taxonomy: DoormatTaxonomy, preferredModel?: string): Promise<string> {
-    let prepared = this.sanitizeLocallyOwnedIssues(responseText, taxonomy);
+    let prepared = this.sanitizeLocallyOwnedIssues(responseText);
     prepared = this.normalizeSectionIssueIndexes(prepared, sectionIndex);
     prepared = await this.repairIncompleteIssueFields(prepared, summaries, taxonomy, preferredModel);
     return this.normalizeContentGapDerivedFields(prepared);
@@ -517,7 +531,7 @@ export class DoormatAnalysisService {
     if (!analysis?.summaries.length) return null;
 
     await this.enrichOppositeLanguageLengths(analysis, sourceHtml, pageUrl ? generatePath(pageUrl) : '', pageUrl);
-    const assets = await this.loadAssets();
+    const taxonomy = this.getTaxonomy();
     const payload = await this.buildPayload(analysis, pageUrl);
     const sectionIndexes = [...new Set(analysis.summaries.map((summary) => summary.sectionIndex))].sort((left, right) => left - right);
 
@@ -529,7 +543,7 @@ export class DoormatAnalysisService {
           sectionIndex,
           sectionTitle: summaries[0]?.sectionTitle ?? '',
           doormatCount: summaries.length,
-          payload: this.buildSectionAnalysisPayload(payload, sectionIndex, assets.taxonomy),
+          payload: this.buildSectionAnalysisPayload(payload, sectionIndex, taxonomy),
         };
       }),
     };
@@ -598,18 +612,12 @@ export class DoormatAnalysisService {
     });
   }
 
-  private async loadAssets(): Promise<LoadedDoormatIssueAssets> {
-    this.assetsPromise ??= firstValueFrom(this.http.get<DoormatTaxonomy>('skills/topic-doormats/issues/references/issue-taxonomy.json')).then((runtimeTaxonomy) => {
-      const pipeline = ProblemPrompts[ProblemPromptKey.DoormatIssues].pipeline!;
-      return {
-        taxonomy: {
-          ...runtimeTaxonomy,
-          ...pipeline.modelContract,
-          issue_categories: [...(runtimeTaxonomy.issue_categories ?? []), ...pipeline.modelIssueCategories] as DoormatTaxonomyCategory[],
-        },
-      };
-    });
-    return this.assetsPromise;
+  private getTaxonomy(): DoormatTaxonomy {
+    const pipeline = ProblemPrompts[ProblemPromptKey.DoormatIssues].pipeline!;
+    return {
+      ...pipeline.modelContract,
+      issue_categories: pipeline.modelIssueCategories as DoormatTaxonomyCategory[],
+    };
   }
 
   private buildCompactModelIssueContract(): string {
@@ -1914,18 +1922,13 @@ export class DoormatAnalysisService {
     return { valid: errors.length === 0, errors: [...new Set(errors)].slice(0, 80) };
   }
 
-  private sanitizeLocallyOwnedIssues(responseText: string, taxonomy: DoormatTaxonomy): string {
+  private sanitizeLocallyOwnedIssues(responseText: string): string {
     const root = this.asRecord(this.parseJson(responseText));
     if (!root) return responseText;
 
     const locallyOwnedAliases = new Set<string>();
     for (const issueId of LOCALLY_DERIVED_ISSUE_IDS) locallyOwnedAliases.add(this.normalizeIssueCategoryKey(issueId));
-    for (const category of taxonomy.issue_categories ?? []) {
-      const issueId = this.cleanString(category.id);
-      if (!LOCALLY_DERIVED_ISSUE_IDS.has(issueId)) continue;
-      locallyOwnedAliases.add(this.normalizeIssueCategoryKey(issueId));
-      locallyOwnedAliases.add(this.normalizeIssueCategoryKey(category.label));
-    }
+    for (const label of LOCALLY_DERIVED_ISSUE_LABELS) locallyOwnedAliases.add(this.normalizeIssueCategoryKey(label));
 
     let removedCount = 0;
     const retainModelOwnedIssues = (issues: unknown[]): unknown[] =>
