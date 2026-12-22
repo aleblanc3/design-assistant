@@ -1,5 +1,5 @@
 import { generateSHA } from './hash.util';
-import { generatePath, normalizePath } from './link.util';
+import { generatePath, normalizePath, normalizeUrl } from './link.util';
 import { normalizeText } from './normalizer.util';
 import { getHTMLReadability } from './readability.util';
 
@@ -85,6 +85,13 @@ export function removeExtraWhiteSpace(text?: string): string {
   return (text ?? '').replace(/[ \t\r\n\f]+/g, ' ').replace(/^ | $/g, '');
 }
 
+/** Extract opposite language URL */
+export function getOppUrl(doc: Document, oppLang: string) {
+  const hreflangPair = doc.querySelector(`link[rel="alternate"][hreflang="${oppLang}"]`)?.getAttribute('href') || '';
+  const togglePair = doc.querySelector('#wb-lng a[lang][href]')?.getAttribute('href') || '';
+  return normalizeUrl(hreflangPair || togglePair);
+}
+
 /** Extracts data from an HTML document */
 export async function extractPageData(doc: Document, url: string): Promise<PageMetadata> {
   //Opposite language url
@@ -94,7 +101,7 @@ export async function extractPageData(doc: Document, url: string): Promise<PageM
   const urlLang = url.includes('/en/') ? 'en' : url.includes('/fr/') ? 'fr' : null;
   const currentLang = htmlLang || normalizedMetaLang || urlLang || 'en'; // default to en
   const oppLang = currentLang === 'en' ? 'fr' : 'en';
-  const oppUrl = doc.querySelector(`link[rel="alternate"][hreflang="${oppLang}"]`)?.getAttribute('href') || '';
+  const oppUrl = getOppUrl(doc, oppLang);
 
   // Get H1 (or double H1)
   const { h1, doubleH1 } = getH1(doc);
