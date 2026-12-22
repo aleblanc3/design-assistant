@@ -377,7 +377,7 @@
 
                     @if (prompt.enumKey === 'DoormatIssues') {
                       <div class="compact-prompt-editor">
-                        <h3>{{ doormatAnalysisPipeline.contractHeading }}</h3>
+                        <h3>{{ doormatContractHeading }}</h3>
                         <p-iftalabel>
                           <textarea
                             [(ngModel)]="doormatAnalysisPipeline.contractInstruction"
@@ -392,7 +392,6 @@
                           <label for="doormat_analysis_contract_instruction">{{ 'dev.prompts.doormatIssues.contractInstruction' | translate }}</label>
                         </p-iftalabel>
                         @for (entry of doormatModelContractEntries; track entry.key) {
-                          <h4>{{ 'dev.prompts.doormatIssues.contract.' + entry.key | translate }}</h4>
                           <p-iftalabel>
                             <textarea
                               [autoResize]="true"
@@ -411,9 +410,7 @@
                           }
                         }
 
-                        <h3>{{ 'dev.prompts.doormatIssues.modelIssueCategories' | translate }}</h3>
                         @for (category of doormatModelIssueCategories; track category['id']; let categoryIndex = $index) {
-                          <h4>{{ category['label'] }} — {{ category['id'] }}</h4>
                           <p-iftalabel>
                             <textarea
                               [autoResize]="true"
@@ -425,7 +422,7 @@
                               pTextarea
                               rows="3"
                             ></textarea>
-                            <label [for]="'doormat_analysis_category_' + categoryIndex">{{ 'dev.prompts.doormatIssues.issueCategory' | translate }}</label>
+                            <label [for]="'doormat_analysis_category_' + categoryIndex">{{ 'dev.prompts.doormatIssues.modelIssueCategory' | translate }}</label>
                           </p-iftalabel>
                           @if (getDoormatAnalysisJsonError('category:' + categoryIndex); as errorKey) {
                             <p-message severity="error">{{ errorKey | translate }}</p-message>
@@ -437,7 +434,15 @@
                     <!-- JSON schema -->
                     @if (prompt.promptText.output === OutputKey.Json) {
                       @if (isReadOnlyProblemSchema(prompt.enumKey)) {
-                        <p-fieldset [collapsed]="false" [legend]="'aiPrompt.component.jsonSchema' | translate" [toggleable]="true" styleClass="secondary-outline">
+                        @if (prompt.enumKey === 'DoormatIssues') {
+                          <h3>{{ doormatOutputSchemaHeading }}</h3>
+                        }
+                        <p-fieldset
+                          [collapsed]="false"
+                          [legend]="'aiPrompt.component.jsonSchema' | translate"
+                          [toggleable]="true"
+                          styleClass="secondary-outline"
+                        >
                           <pre class="prompt-preview prompt-preview-sized">{{ prompt.promptText.jsonSchema }}</pre>
                         </p-fieldset>
                       } @else {
@@ -459,7 +464,7 @@
 
                     @if (prompt.enumKey === 'DoormatIssues') {
                       <div class="compact-prompt-editor">
-                        <h3>{{ doormatAnalysisPipeline.issueOwnershipHeading }}</h3>
+                        <h3>{{ doormatIssueOwnershipHeading }}</h3>
                         <textarea
                           [attr.aria-label]="'dev.prompts.doormatIssues.issueOwnership' | translate"
                           [(ngModel)]="doormatAnalysisPipeline.issueOwnershipInstruction"
@@ -471,7 +476,7 @@
                           rows="2"
                         ></textarea>
 
-                        <h3>{{ doormatAnalysisPipeline.reportLanguageHeading }}</h3>
+                        <h3>{{ doormatReportLanguageHeading }}</h3>
                         <textarea
                           [attr.aria-label]="'dev.prompts.doormatIssues.reportLanguage' | translate"
                           [(ngModel)]="doormatAnalysisPipeline.reportLanguageInstruction"
@@ -484,23 +489,16 @@
                         ></textarea>
 
                         <h3>{{ 'dev.prompts.doormatIssues.jsonOnlyInstructions' | translate }}</h3>
-                        @for (instruction of doormatAnalysisPipeline.jsonOnlyInstructions; track $index; let instructionIndex = $index) {
-                          <p-iftalabel>
-                            <textarea
-                              [autoResize]="true"
-                              [id]="'doormat_analysis_json_instruction_' + instructionIndex"
-                              [ngModel]="instruction"
-                              (ngModelChange)="updateDoormatJsonOnlyInstruction(instructionIndex, $event)"
-                              class="rewrite-prompt-editor"
-                              fluid
-                              pTextarea
-                              rows="2"
-                            ></textarea>
-                            <label [for]="'doormat_analysis_json_instruction_' + instructionIndex">
-                              {{ 'dev.prompts.alertRewrite.instructionLabel' | translate: { number: instructionIndex + 1 } }}
-                            </label>
-                          </p-iftalabel>
-                        }
+                        <textarea
+                          [attr.aria-label]="'dev.prompts.doormatIssues.jsonOnlyInstructions' | translate"
+                          [autoResize]="true"
+                          [ngModel]="doormatJsonOnlyInstructions"
+                          (ngModelChange)="updateDoormatJsonOnlyInstructions($event)"
+                          class="rewrite-prompt-editor"
+                          fluid
+                          pTextarea
+                          rows="9"
+                        ></textarea>
                       </div>
                     }
                   }

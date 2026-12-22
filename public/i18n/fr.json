@@ -501,6 +501,7 @@
 	"dev.prompts.doormatIssues.issueOwnership": "Instruction sur la responsabilité des problèmes à l'exécution",
 	"dev.prompts.doormatIssues.jsonOnlyInstructions": "Instructions relatives au format JSON uniquement",
 	"dev.prompts.doormatIssues.modelIssueCategories": "Catégories de problèmes appartenant au modèle",
+	"dev.prompts.doormatIssues.modelIssueCategory": "Catégorie de problème appartenant au modèle",
 	"dev.prompts.doormatIssues.precedence": "Priorité en cas de conflit",
 	"dev.prompts.doormatIssues.purpose": "Objectif et portée",
 	"dev.prompts.doormatIssues.reportLanguage": "Instruction sur la langue du rapport",

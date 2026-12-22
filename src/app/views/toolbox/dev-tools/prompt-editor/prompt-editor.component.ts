@@ -377,6 +377,22 @@ export class PromptEditorComponent {
     return ProblemPrompts[ProblemPromptKey.DoormatIssues].pipeline!;
   }
 
+  protected get doormatContractHeading(): string {
+    return this.doormatAnalysisPipeline.contractHeading.replace(/^#+\s*/, '');
+  }
+
+  protected get doormatOutputSchemaHeading(): string {
+    return this.doormatAnalysisPipeline.outputSchemaHeading.replace(/^#+\s*/, '');
+  }
+
+  protected get doormatIssueOwnershipHeading(): string {
+    return this.doormatAnalysisPipeline.issueOwnershipHeading.replace(/^#+\s*/, '');
+  }
+
+  protected get doormatReportLanguageHeading(): string {
+    return this.doormatAnalysisPipeline.reportLanguageHeading.replace(/^#+\s*/, '');
+  }
+
   protected readonly skillSeverityOptions = [
     { value: 'must', label: marker('dev.prompts.skills.severity.must') },
     { value: 'should', label: marker('dev.prompts.skills.severity.should') },
@@ -824,8 +840,12 @@ export class PromptEditorComponent {
     void this.updateDiff();
   }
 
-  protected updateDoormatJsonOnlyInstruction(index: number, value: string): void {
-    this.doormatAnalysisPipeline.jsonOnlyInstructions[index] = value;
+  protected get doormatJsonOnlyInstructions(): string {
+    return this.doormatAnalysisPipeline.jsonOnlyInstructions.join('\n');
+  }
+
+  protected updateDoormatJsonOnlyInstructions(value: string): void {
+    this.doormatAnalysisPipeline.jsonOnlyInstructions = value.split(/\r?\n/);
     void this.updateDiff();
   }
 

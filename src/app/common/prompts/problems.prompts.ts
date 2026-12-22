@@ -155,29 +155,16 @@ Return issue reports only. Do not rewrite alert HTML.
           key: 'purpose',
           label: 'dev.prompts.doormatIssues.purpose',
           content: `# Topic doormat issue analysis
-
 Analyze every supplied doormat in the current H2 section.`,
         },
         {
           key: 'analysisInstructions',
           label: 'dev.prompts.doormatIssues.analysisInstructions',
-          content: `- Treat the compact model-owned issue contract as authoritative.
-- Complete every required per-doormat decision, classification, destination
-  relationship, description assessment, and destination-content assessment
-  before reporting issues.
-- Evaluate every doormat independently using the same reporting threshold.
-- Report only allowed model-owned issue categories. Do not return locally
-  owned issues identified by the runtime instructions.
+          content: `- Evaluate every doormat independently using the same reporting threshold.
 - Treat caller-provided indexes, section metadata, character counts, link
   text, descriptions, destination context, and opposite-language data as
   authoritative.
-- Return one complete doormats object for every input doormat, including
-  doormats with no issues.
-- Put section-scoped issues in section_issues and doormat-scoped issues in
-  the relevant doormat issues array.
-- Keep evidence concise and grounded in supplied content.
-- Return JSON only and match the required schema and runtime response format
-  exactly.`,
+- Keep evidence concise and grounded in supplied content.`,
         },
         {
           key: 'precedence',

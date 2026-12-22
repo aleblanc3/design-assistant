@@ -501,6 +501,7 @@
 	"dev.prompts.doormatIssues.issueOwnership": "Runtime issue ownership instruction",
 	"dev.prompts.doormatIssues.jsonOnlyInstructions": "JSON-only instructions",
 	"dev.prompts.doormatIssues.modelIssueCategories": "Model-owned issue categories",
+	"dev.prompts.doormatIssues.modelIssueCategory": "Model-owned issue category",
 	"dev.prompts.doormatIssues.precedence": "Conflict precedence",
 	"dev.prompts.doormatIssues.purpose": "Purpose and scope",
 	"dev.prompts.doormatIssues.reportLanguage": "Report language instruction",
