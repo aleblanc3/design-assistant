@@ -1,14 +1,14 @@
 import { inject, Injectable } from '@angular/core';
 
-import { OpenRouterService } from '../../../../services/ai/openrouter.service';
-import { FetchService, PageContentAndStatus } from '../../../../services/fetch.service';
+import { OpenRouterService } from '../../../../../services/ai/openrouter.service';
+import { FetchService, PageContentAndStatus } from '../../../../../services/fetch.service';
 
-import { getAnchorLinkContext, getCanadaLinkContext, LinkContext } from '../../../../utilities/html/extract-content.util';
-import { is404, normalizeUrl } from '../../../../utilities/html/link.util';
+import { getAnchorLinkContext, getCanadaLinkContext, LinkContext } from '../../../../../utilities/html/extract-content.util';
+import { is404, normalizeUrl } from '../../../../../utilities/html/link.util';
 
-import { ToolsPromptKey } from '../../../../common/prompts/prompt.model';
+import { ToolsPromptKey } from '../../../../../common/prompts/prompt.model';
 
-import { ToolsPrompts } from '../../../../common/prompts/tools.prompts';
+import { ToolsPrompts } from '../../../../../common/prompts/tools.prompts';
 
 export interface AiVerdict {
   verdict: 'match' | 'mismatch' | 'uncertain';

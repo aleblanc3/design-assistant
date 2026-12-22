@@ -21,7 +21,7 @@ import { ToggleButtonModule } from 'primeng/togglebutton';
 import { LinksService, OutgoingLink, Paged, PageItem, Referrer, splitByAnchor } from '../../../../services/data-sources/links.service';
 import { StyleCardService } from '../../../../services/style-card.service';
 import { LinkReportToCsvService } from './link-reports-to-csv.service';
-import { AiVerdict, LinkTextCheckerService } from './link-text-checker.service';
+import { AiVerdict, LinkTextCheckerService } from './services/link-text-checker.service';
 
 import { LinkContext } from '../../../../utilities/html/extract-content.util';
 import { generateUrl, getUrlLang, isValidUrl, normalizePath, normalizeUrl } from '../../../../utilities/html/link.util';
