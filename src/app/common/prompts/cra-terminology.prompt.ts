@@ -10,6 +10,20 @@ export const CraTerminologyInstructions = {
 
 export const CraTerminologyEntries: readonly CraTerminologyEntryConfig[] = [
   {
+    id: 'common-law-partner-en',
+    language: 'en',
+    termKey: 'aiPrompt.craTerminology.terms.commonLawPartner',
+    introduction: 'allowed',
+    disallowedShortFormKeys: ['aiPrompt.craTerminology.shortForms.partner'],
+  },
+  {
+    id: 'conjoint-de-fait-fr',
+    language: 'fr',
+    termKey: 'aiPrompt.craTerminology.terms.commonLawPartner',
+    introduction: 'allowed',
+    disallowedShortFormKeys: ['aiPrompt.craTerminology.shortForms.partner'],
+  },
+  {
     id: 'royal-assent-en',
     language: 'en',
     termKey: 'aiPrompt.craTerminology.terms.royalAssent',

@@ -15,6 +15,8 @@ import { AlertService } from './compare-problems/design-components/alerts/alert.
 import { DoormatAnalysisService } from './compare-problems/design-components/doormats/doormat-analysis.service';
 import { DoormatRewriteOrchestratorService } from './compare-problems/design-components/doormats/doormat-rewrite-orchestrator.service';
 
+import { getPromptTaskText } from '../../common/prompts/prompt.util';
+
 import { AidaLinks } from '../../common/aidaLinks.config';
 
 import { PagePromptKey } from '../../common/prompts/prompt.model';
@@ -59,7 +61,7 @@ export class CompareAiService {
       promptKey === 'Tense'
         ? {
             ...basePrompt,
-            task: basePrompt.task.replace('{{TARGET_TENSE}}', selectedTense),
+            task: getPromptTaskText(basePrompt.task).replace('{{TARGET_TENSE}}', selectedTense),
           }
         : promptKey === 'User'
           ? {
