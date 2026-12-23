@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 
+import { getPromptTaskText } from '../../common/prompts/prompt.util';
+
 import { ChatMessage, PromptConfig, RubricKey } from '../../common/prompts/prompt.model';
 
 import { OutputFragment, RoleFragment, RubricFragment } from '../../common/prompts/shared.prompts';
@@ -14,9 +16,10 @@ export class AiPromptService {
   }
 
   composePrompt(config: PromptConfig): string {
+    const task = getPromptTaskText(config.task);
     const parts = [
       config.role ? `### Role\n${RoleFragment[config.role]}` : null,
-      config.task ? `### Task\n${config.task}` : null,
+      task ? `### Task\n${task}` : null,
       this.formatRubric(config.rubric),
       config.output ? `### Output requirements\n${OutputFragment[config.output]}` : null,
       config.jsonSchema ? `### JSON schema\n${config.jsonSchema}` : null,
