@@ -30,8 +30,8 @@ import {
 } from "./chunk-5RKUD6VN.js";
 import {
   CompareLanguagesComponent
-} from "./chunk-ABBYP5AR.js";
-import "./chunk-PN3KX4AX.js";
+} from "./chunk-27OM6MWD.js";
+import "./chunk-NT7V2UXC.js";
 import "./chunk-2JOV43H5.js";
 import {
   Tree,
@@ -12205,4 +12205,4 @@ var CompareComponent = class _CompareComponent {
 export {
   CompareComponent
 };
-//# sourceMappingURL=chunk-N2B45FBL.js.map
+//# sourceMappingURL=chunk-HYF5VQ57.js.map

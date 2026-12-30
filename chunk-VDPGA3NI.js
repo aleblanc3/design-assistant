@@ -1,7 +1,7 @@
 import {
   LinksService,
   splitByAnchor
-} from "./chunk-PN3KX4AX.js";
+} from "./chunk-NT7V2UXC.js";
 import {
   OpenRouterService,
   ToolsPromptKey,
@@ -55,11 +55,19 @@ import {
 } from "./chunk-YBN46YVK.js";
 import "./chunk-BSUBD62Z.js";
 import {
+  ProjectCacheService
+} from "./chunk-M374IGTC.js";
+import "./chunk-6CYGG3UW.js";
+import "./chunk-CZ6KA3RR.js";
+import "./chunk-Z7DUECUG.js";
+import {
   FetchService,
   getAnchorLinkContext,
   getCanadaLinkContext
 } from "./chunk-TXIQZBZ5.js";
 import "./chunk-JFBTM4UU.js";
+import "./chunk-M3X4S24P.js";
+import "./chunk-6DK22TVV.js";
 import {
   generateUrl,
   getUrlLang,
@@ -70,6 +78,7 @@ import {
 } from "./chunk-TLJ5IJOC.js";
 import "./chunk-GDNMI2HN.js";
 import "./chunk-D4SJ7PW3.js";
+import "./chunk-QRQ5OLUX.js";
 import "./chunk-Z44LNE52.js";
 import {
   SelectButton,
@@ -101,6 +110,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DatePipe,
+  DecimalPipe,
   Injectable,
   Input,
   Output,
@@ -131,6 +141,7 @@ import {
   ɵɵpipe,
   ɵɵpipeBind1,
   ɵɵpipeBind2,
+  ɵɵpipeBind3,
   ɵɵproperty,
   ɵɵpureFunction0,
   ɵɵpureFunction1,
@@ -314,12 +325,56 @@ function GlobalLinkReportsComponent_Conditional_10_Conditional_0_Template(rf, ct
     \u0275\u0275conditional(ctx_r1.textMode() === "userQuery" ? 6 : -1);
   }
 }
+function GlobalLinkReportsComponent_Conditional_10_Conditional_1_For_5_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r9 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 5)(1, "p-radiobutton", 6);
+    \u0275\u0275listener("ngModelChange", function GlobalLinkReportsComponent_Conditional_10_Conditional_1_For_5_Template_p_radiobutton_ngModelChange_1_listener($event) {
+      \u0275\u0275restoreView(_r9);
+      const ctx_r1 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r1.setOrphanMode($event));
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(2, "label", 7);
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd()();
+  }
+  if (rf & 2) {
+    const option_r10 = ctx.$implicit;
+    const \u0275$index_74_r11 = ctx.$index;
+    const ctx_r1 = \u0275\u0275nextContext(3);
+    \u0275\u0275advance();
+    \u0275\u0275property("inputId", "orphanMode_" + \u0275$index_74_r11)("ngModel", ctx_r1.orphanMode())("value", option_r10.value);
+    \u0275\u0275advance();
+    \u0275\u0275property("for", "orphanMode_" + \u0275$index_74_r11);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(option_r10.label);
+  }
+}
 function GlobalLinkReportsComponent_Conditional_10_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "label", 23);
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(3, "div", 24);
+    \u0275\u0275repeaterCreate(4, GlobalLinkReportsComponent_Conditional_10_Conditional_1_For_5_Template, 4, 5, "div", 5, _forTrack1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 1, "linkReports.orphanOptions"));
+    \u0275\u0275advance(3);
+    \u0275\u0275repeater(ctx_r1.orphanOptions);
+  }
+}
+function GlobalLinkReportsComponent_Conditional_10_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275element(0, "i", 8);
   }
 }
-function GlobalLinkReportsComponent_Conditional_10_Conditional_2_Template(rf, ctx) {
+function GlobalLinkReportsComponent_Conditional_10_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "p-message", 9);
     \u0275\u0275text(1);
@@ -331,17 +386,17 @@ function GlobalLinkReportsComponent_Conditional_10_Conditional_2_Template(rf, ct
     \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 1, "linkReports.global.loadError"));
   }
 }
-function GlobalLinkReportsComponent_Conditional_10_Conditional_3_Conditional_8_Template(rf, ctx) {
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_Conditional_8_Template(rf, ctx) {
   if (rf & 1) {
-    const _r9 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "p-iftalabel", 25)(1, "p-inputnumber", 27);
-    \u0275\u0275listener("ngModelChange", function GlobalLinkReportsComponent_Conditional_10_Conditional_3_Conditional_8_Template_p_inputnumber_ngModelChange_1_listener($event) {
-      \u0275\u0275restoreView(_r9);
+    const _r12 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "p-iftalabel", 27)(1, "p-inputnumber", 29);
+    \u0275\u0275listener("ngModelChange", function GlobalLinkReportsComponent_Conditional_10_Conditional_4_Conditional_8_Template_p_inputnumber_ngModelChange_1_listener($event) {
+      \u0275\u0275restoreView(_r12);
       const ctx_r1 = \u0275\u0275nextContext(3);
       return \u0275\u0275resetView(ctx_r1.textLimit.set($event ?? 25));
     });
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(2, "label", 28);
+    \u0275\u0275elementStart(2, "label", 30);
     \u0275\u0275text(3);
     \u0275\u0275pipe(4, "translate");
     \u0275\u0275elementEnd()();
@@ -354,160 +409,216 @@ function GlobalLinkReportsComponent_Conditional_10_Conditional_3_Conditional_8_T
     \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(4, 4, "linkReports.linkText.show"));
   }
 }
-function GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_10_For_2_Template(rf, ctx) {
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_10_For_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "th", 29);
+    \u0275\u0275elementStart(0, "th", 32);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "translate");
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const col_r10 = ctx.$implicit;
+    const col_r13 = ctx.$implicit;
+    const \u0275$index_118_r14 = ctx.$index;
+    \u0275\u0275classProp("border-left-1", !(\u0275$index_118_r14 === 0))("text-center", col_r13.type === "number" || col_r13.type === "date" || col_r13.type === "status");
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 1, col_r10.header));
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 5, col_r13.header), " ");
   }
 }
-function GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_10_Template(rf, ctx) {
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_10_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "tr");
-    \u0275\u0275repeaterCreate(1, GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_10_For_2_Template, 3, 3, "th", 29, _forTrack2);
+    \u0275\u0275repeaterCreate(1, GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_10_For_2_Template, 3, 7, "th", 31, _forTrack2);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const columns_r11 = ctx.$implicit;
+    const columns_r15 = ctx.$implicit;
     \u0275\u0275advance();
-    \u0275\u0275repeater(columns_r11);
+    \u0275\u0275repeater(columns_r15);
   }
 }
-function GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_12_For_2_Case_1_Conditional_1_Template(rf, ctx) {
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_1_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "a", 33);
+    \u0275\u0275elementStart(0, "a", 37);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const url_r12 = ctx;
+    const url_r16 = ctx;
     const ctx_r1 = \u0275\u0275nextContext(6);
-    \u0275\u0275property("href", ctx_r1.generateUrl(url_r12), \u0275\u0275sanitizeUrl);
+    \u0275\u0275property("href", ctx_r1.generateUrl(url_r16), \u0275\u0275sanitizeUrl);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(url_r12);
+    \u0275\u0275textInterpolate(url_r16);
   }
 }
-function GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_12_For_2_Case_1_Conditional_2_Template(rf, ctx) {
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_1_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "i", 34);
+    \u0275\u0275element(0, "i", 38);
   }
 }
-function GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_12_For_2_Case_1_Template(rf, ctx) {
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 31);
-    \u0275\u0275conditionalCreate(1, GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_12_For_2_Case_1_Conditional_1_Template, 2, 2, "a", 33)(2, GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_12_For_2_Case_1_Conditional_2_Template, 1, 0, "i", 34);
+    \u0275\u0275elementStart(0, "div", 35);
+    \u0275\u0275conditionalCreate(1, GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_1_Conditional_1_Template, 2, 2, "a", 37)(2, GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_1_Conditional_2_Template, 1, 0, "i", 38);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
     let tmp_19_0;
-    const col_r13 = \u0275\u0275nextContext().$implicit;
-    const row_r14 = \u0275\u0275nextContext().$implicit;
+    const col_r17 = \u0275\u0275nextContext().$implicit;
+    const row_r18 = \u0275\u0275nextContext().$implicit;
     \u0275\u0275advance();
-    \u0275\u0275conditional((tmp_19_0 = row_r14[col_r13.field]) ? 1 : 2, tmp_19_0);
+    \u0275\u0275conditional((tmp_19_0 = row_r18[col_r17.field]) ? 1 : 2, tmp_19_0);
   }
 }
-function GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_12_For_2_Case_2_Template(rf, ctx) {
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_2_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 32);
+    \u0275\u0275element(0, "i", 38);
+  }
+}
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_2_Conditional_2_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "span", 39);
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "number");
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const col_r17 = \u0275\u0275nextContext(2).$implicit;
+    const row_r18 = \u0275\u0275nextContext().$implicit;
+    const ctx_r1 = \u0275\u0275nextContext(3);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind3(2, 1, row_r18[col_r17.field], "1.0-0", ctx_r1.projectCache.numberLocale()), " ");
+  }
+}
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_2_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 36);
+    \u0275\u0275conditionalCreate(1, GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_2_Conditional_1_Template, 1, 0, "i", 38)(2, GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_2_Conditional_2_Template, 3, 5, "span", 39);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const col_r17 = \u0275\u0275nextContext().$implicit;
+    const row_r18 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275advance();
+    \u0275\u0275conditional(row_r18[col_r17.field] === -1 ? 1 : 2);
+  }
+}
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_3_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 36);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "date");
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const col_r13 = \u0275\u0275nextContext().$implicit;
-    const row_r14 = \u0275\u0275nextContext().$implicit;
+    const col_r17 = \u0275\u0275nextContext().$implicit;
+    const row_r18 = \u0275\u0275nextContext().$implicit;
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(2, 1, row_r14[col_r13.field], "yyyy-MM-dd"));
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind2(2, 1, row_r18[col_r17.field], "yyyy-MM-dd"), " ");
   }
 }
-function GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_12_For_2_Case_3_Template(rf, ctx) {
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_4_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 36);
+    \u0275\u0275text(1);
+    \u0275\u0275pipe(2, "translate");
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const col_r17 = \u0275\u0275nextContext().$implicit;
+    const row_r18 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(2, 1, "linkReports.status." + row_r18[col_r17.field]), " ");
+  }
+}
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_5_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275text(0);
-    \u0275\u0275pipe(1, "translate");
   }
   if (rf & 2) {
-    const col_r13 = \u0275\u0275nextContext().$implicit;
-    const row_r14 = \u0275\u0275nextContext().$implicit;
-    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(1, 1, "linkReports.status." + row_r14[col_r13.field]), " ");
+    \u0275\u0275textInterpolate1(" ", ctx, " ");
   }
 }
-function GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_12_For_2_Case_4_Template(rf, ctx) {
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_5_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 31);
-    \u0275\u0275text(1);
+    \u0275\u0275elementStart(0, "div", 40);
+    \u0275\u0275element(1, "i", 38);
+    \u0275\u0275elementEnd();
+  }
+}
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_5_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 35);
+    \u0275\u0275conditionalCreate(1, GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_5_Conditional_1_Template, 1, 1)(2, GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_5_Conditional_2_Template, 2, 0, "div", 40);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const col_r13 = \u0275\u0275nextContext().$implicit;
-    const row_r14 = \u0275\u0275nextContext().$implicit;
+    let tmp_19_0;
+    const col_r17 = \u0275\u0275nextContext().$implicit;
+    const row_r18 = \u0275\u0275nextContext().$implicit;
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate1(" ", row_r14[col_r13.field] ?? "\u2013", " ");
+    \u0275\u0275conditional((tmp_19_0 = row_r18[col_r17.field]) ? 1 : 2, tmp_19_0);
   }
 }
-function GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_12_For_2_Template(rf, ctx) {
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "td", 30);
-    \u0275\u0275conditionalCreate(1, GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_12_For_2_Case_1_Template, 3, 1, "div", 31)(2, GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_12_For_2_Case_2_Template, 3, 4, "span", 32)(3, GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_12_For_2_Case_3_Template, 2, 3)(4, GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_12_For_2_Case_4_Template, 2, 1, "span", 31);
+    \u0275\u0275elementStart(0, "td", 34);
+    \u0275\u0275conditionalCreate(1, GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_1_Template, 3, 1, "div", 35)(2, GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_2_Template, 3, 1, "div", 36)(3, GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_3_Template, 3, 4, "div", 36)(4, GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_4_Template, 3, 3, "div", 36)(5, GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Case_5_Template, 3, 1, "div", 35);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    let tmp_18_0;
-    const col_r13 = ctx.$implicit;
+    let tmp_19_0;
+    const col_r17 = ctx.$implicit;
+    const \u0275$index_127_r19 = ctx.$index;
+    \u0275\u0275classProp("border-left-1", !(\u0275$index_127_r19 === 0));
     \u0275\u0275advance();
-    \u0275\u0275conditional((tmp_18_0 = col_r13.type) === "url" ? 1 : tmp_18_0 === "date" ? 2 : tmp_18_0 === "status" ? 3 : 4);
+    \u0275\u0275conditional((tmp_19_0 = col_r17.type) === "url" ? 1 : tmp_19_0 === "number" ? 2 : tmp_19_0 === "date" ? 3 : tmp_19_0 === "status" ? 4 : 5);
   }
 }
-function GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_12_Template(rf, ctx) {
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "tr");
-    \u0275\u0275repeaterCreate(1, GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_12_For_2_Template, 5, 1, "td", 30, _forTrack2);
+    \u0275\u0275repeaterCreate(1, GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_For_2_Template, 6, 3, "td", 33, _forTrack2);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const columns_r15 = ctx.columns;
+    const columns_r20 = ctx.columns;
     \u0275\u0275advance();
-    \u0275\u0275repeater(columns_r15);
+    \u0275\u0275repeater(columns_r20);
   }
 }
-function GlobalLinkReportsComponent_Conditional_10_Conditional_3_Template(rf, ctx) {
+function GlobalLinkReportsComponent_Conditional_10_Conditional_4_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 23)(1, "div")(2, "h3", 24);
+    \u0275\u0275elementStart(0, "div", 25)(1, "div")(2, "h3", 26);
     \u0275\u0275text(3);
     \u0275\u0275pipe(4, "translate");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(5, "p", 24);
+    \u0275\u0275elementStart(5, "p", 26);
     \u0275\u0275text(6);
     \u0275\u0275pipe(7, "translate");
     \u0275\u0275elementEnd()();
-    \u0275\u0275conditionalCreate(8, GlobalLinkReportsComponent_Conditional_10_Conditional_3_Conditional_8_Template, 5, 6, "p-iftalabel", 25);
+    \u0275\u0275conditionalCreate(8, GlobalLinkReportsComponent_Conditional_10_Conditional_4_Conditional_8_Template, 5, 6, "p-iftalabel", 27);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(9, "p-table", 26);
-    \u0275\u0275template(10, GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_10_Template, 3, 0, "ng-template", null, 0, \u0275\u0275templateRefExtractor)(12, GlobalLinkReportsComponent_Conditional_10_Conditional_3_ng_template_12_Template, 3, 0, "ng-template", null, 1, \u0275\u0275templateRefExtractor);
+    \u0275\u0275elementStart(9, "p-table", 28);
+    \u0275\u0275template(10, GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_10_Template, 3, 0, "ng-template", null, 0, \u0275\u0275templateRefExtractor)(12, GlobalLinkReportsComponent_Conditional_10_Conditional_4_ng_template_12_Template, 3, 0, "ng-template", null, 1, \u0275\u0275templateRefExtractor);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
     let tmp_5_0;
     let tmp_6_0;
     let tmp_8_0;
-    const report_r16 = \u0275\u0275nextContext();
+    const report_r21 = \u0275\u0275nextContext();
     const ctx_r1 = \u0275\u0275nextContext();
     \u0275\u0275advance(3);
     \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(4, 5, (tmp_5_0 = ctx_r1.config()) == null ? null : tmp_5_0.header));
     \u0275\u0275advance(3);
     \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(7, 7, (tmp_6_0 = ctx_r1.config()) == null ? null : tmp_6_0.description, \u0275\u0275pureFunction1(10, _c1, ctx_r1.rows().length)));
     \u0275\u0275advance(2);
-    \u0275\u0275conditional(report_r16 === "linkText" && ctx_r1.textMode() !== "userQuery" ? 8 : -1);
+    \u0275\u0275conditional(report_r21 === "linkText" && ctx_r1.textMode() !== "userQuery" ? 8 : -1);
     \u0275\u0275advance();
     \u0275\u0275property("columns", ((tmp_8_0 = ctx_r1.config()) == null ? null : tmp_8_0.columns) ?? \u0275\u0275pureFunction0(12, _c2))("value", ctx_r1.rows());
   }
 }
-function GlobalLinkReportsComponent_Conditional_10_Conditional_4_Template(rf, ctx) {
+function GlobalLinkReportsComponent_Conditional_10_Conditional_5_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "p-message", 10);
     \u0275\u0275text(1);
@@ -522,15 +633,18 @@ function GlobalLinkReportsComponent_Conditional_10_Conditional_4_Template(rf, ct
 function GlobalLinkReportsComponent_Conditional_10_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275conditionalCreate(0, GlobalLinkReportsComponent_Conditional_10_Conditional_0_Template, 7, 4);
-    \u0275\u0275conditionalCreate(1, GlobalLinkReportsComponent_Conditional_10_Conditional_1_Template, 1, 0, "i", 8)(2, GlobalLinkReportsComponent_Conditional_10_Conditional_2_Template, 3, 3, "p-message", 9)(3, GlobalLinkReportsComponent_Conditional_10_Conditional_3_Template, 14, 13)(4, GlobalLinkReportsComponent_Conditional_10_Conditional_4_Template, 3, 3, "p-message", 10);
+    \u0275\u0275conditionalCreate(1, GlobalLinkReportsComponent_Conditional_10_Conditional_1_Template, 6, 3);
+    \u0275\u0275conditionalCreate(2, GlobalLinkReportsComponent_Conditional_10_Conditional_2_Template, 1, 0, "i", 8)(3, GlobalLinkReportsComponent_Conditional_10_Conditional_3_Template, 3, 3, "p-message", 9)(4, GlobalLinkReportsComponent_Conditional_10_Conditional_4_Template, 14, 13)(5, GlobalLinkReportsComponent_Conditional_10_Conditional_5_Template, 3, 3, "p-message", 10);
   }
   if (rf & 2) {
-    let tmp_3_0;
-    const report_r16 = ctx;
+    let tmp_4_0;
+    const report_r21 = ctx;
     const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275conditional(report_r16 === "linkText" ? 0 : -1);
+    \u0275\u0275conditional(report_r21 === "linkText" ? 0 : -1);
     \u0275\u0275advance();
-    \u0275\u0275conditional(ctx_r1.loading() ? 1 : ctx_r1.loadError() ? 2 : ((tmp_3_0 = ctx_r1.rows()) == null ? null : tmp_3_0.length) ? 3 : report_r16 !== "linkText" || ctx_r1.rows() ? 4 : -1);
+    \u0275\u0275conditional(report_r21 === "orphaned" ? 1 : -1);
+    \u0275\u0275advance();
+    \u0275\u0275conditional(ctx_r1.loading() ? 2 : ctx_r1.loadError() ? 3 : ((tmp_4_0 = ctx_r1.rows()) == null ? null : tmp_4_0.length) ? 4 : report_r21 !== "linkText" || ctx_r1.rows() ? 5 : -1);
   }
 }
 var REPORTS = {
@@ -539,7 +653,7 @@ var REPORTS = {
     description: marker("linkReports.globalTypes.option.notFound.description"),
     columns: [
       { header: marker("common.path"), field: "path", type: "url" },
-      { header: marker("linkReports.th.referrerCount"), field: "referrerCount", type: "text" },
+      { header: marker("linkReports.th.referrerCount"), field: "referrerCount", type: "number" },
       { header: marker("linkReports.th.lastChecked"), field: "lastChecked", type: "date" }
     ]
   },
@@ -549,7 +663,7 @@ var REPORTS = {
     columns: [
       { header: marker("common.path"), field: "path", type: "url" },
       { header: marker("linkReports.th.redirectsTo"), field: "redirectTo", type: "url" },
-      { header: marker("linkReports.th.referrerCount"), field: "referrerCount", type: "text" },
+      { header: marker("linkReports.th.referrerCount"), field: "referrerCount", type: "number" },
       { header: marker("linkReports.th.lastChecked"), field: "lastChecked", type: "date" }
     ]
   },
@@ -558,17 +672,17 @@ var REPORTS = {
     description: marker("linkReports.globalTypes.option.unexpected.description"),
     columns: [
       { header: marker("common.path"), field: "path", type: "url" },
-      { header: marker("linkReports.th.referrerCount"), field: "referrerCount", type: "text" },
+      { header: marker("linkReports.th.referrerCount"), field: "referrerCount", type: "number" },
       { header: marker("linkReports.th.lastChecked"), field: "lastChecked", type: "date" }
     ]
   },
-  orphaned: {
-    header: marker("linkReports.globalTypes.option.orphaned"),
-    description: marker("linkReports.globalTypes.option.orphaned.description"),
+  trueOrphaned: {
+    header: marker("linkReports.globalTypes.option.trueOrphaned"),
+    description: marker("linkReports.globalTypes.option.trueOrphaned.description"),
     columns: [
       { header: marker("common.path"), field: "path", type: "url" },
       { header: marker("linkReports.th.h1"), field: "h1", type: "text" },
-      { header: marker("linkReports.th.referrerCount"), field: "referrerCount", type: "text" },
+      { header: marker("linkReports.th.referrerCount"), field: "mainReferrerCount", type: "number" },
       { header: marker("common.modified"), field: "lastmod", type: "date" }
     ]
   },
@@ -578,7 +692,7 @@ var REPORTS = {
     columns: [
       { header: marker("common.path"), field: "path", type: "url" },
       { header: marker("linkReports.th.h1"), field: "h1", type: "text" },
-      { header: marker("linkReports.th.referrerCount"), field: "referrerCount", type: "text" },
+      { header: marker("linkReports.th.referrerCount"), field: "mainReferrerCount", type: "number" },
       { header: marker("common.modified"), field: "lastmod", type: "date" },
       { header: marker("linkReports.th.parent"), field: "parentPath", type: "url" }
     ]
@@ -605,7 +719,7 @@ var REPORTS = {
 };
 var TEXT_COUNT_COLUMNS = [
   { header: marker("linkReports.th.linkText"), field: "text", type: "text" },
-  { header: marker("linkReports.th.count"), field: "count", type: "text" }
+  { header: marker("linkReports.th.count"), field: "count", type: "number" }
 ];
 var TEXT_COUNTS = {
   mostCommon: { header: marker("linkReports.linkText.mostCommon"), description: marker("linkReports.linkText.mostCommon.description"), columns: TEXT_COUNT_COLUMNS },
@@ -615,6 +729,7 @@ var GlobalLinkReportsComponent = class _GlobalLinkReportsComponent {
   translate = inject(TranslateService);
   linksService = inject(LinksService);
   styleCardService = inject(StyleCardService);
+  projectCache = inject(ProjectCacheService);
   prod = environment.production;
   generateUrl = generateUrl;
   selectedGlobalReport = signal(null, ...ngDevMode ? [{ debugName: "selectedGlobalReport" }] : (
@@ -626,6 +741,10 @@ var GlobalLinkReportsComponent = class _GlobalLinkReportsComponent {
     []
   ));
   textLimit = signal(25, ...ngDevMode ? [{ debugName: "textLimit" }] : (
+    /* istanbul ignore next */
+    []
+  ));
+  orphanMode = signal("trueOrphaned", ...ngDevMode ? [{ debugName: "orphanMode" }] : (
     /* istanbul ignore next */
     []
   ));
@@ -642,11 +761,17 @@ var GlobalLinkReportsComponent = class _GlobalLinkReportsComponent {
       { label: this.translate.instant("linkReports.globalTypes.option.notFound"), value: "notFound" },
       { label: this.translate.instant("linkReports.globalTypes.option.redirected"), value: "redirected" },
       { label: this.translate.instant("linkReports.globalTypes.option.unexpected"), value: "unexpected" },
-      { label: this.translate.instant("linkReports.globalTypes.option.orphaned"), value: "orphaned" },
-      { label: this.translate.instant("linkReports.globalTypes.option.iaOrphaned"), value: "iaOrphaned" },
+      { label: this.translate.instant("linkReports.globalTypes.option.orphan"), value: "orphaned" },
       { label: this.translate.instant("linkReports.globalTypes.option.linkText"), value: "linkText", devOnly: true },
       { label: this.translate.instant("linkReports.globalTypes.option.unpublished"), value: "unpublished" }
     ]);
+  }
+  /** Orphan report options */
+  get orphanOptions() {
+    return [
+      { label: this.translate.instant("linkReports.globalTypes.option.trueOrphaned"), value: "trueOrphaned" },
+      { label: this.translate.instant("linkReports.globalTypes.option.iaOrphaned"), value: "iaOrphaned" }
+    ];
   }
   /** Link text report options */
   get linkTextOptions() {
@@ -712,23 +837,13 @@ var GlobalLinkReportsComponent = class _GlobalLinkReportsComponent {
     /* istanbul ignore next */
     []
   ));
-  loadingCounts = signal(false, ...ngDevMode ? [{ debugName: "loadingCounts" }] : (
-    /* istanbul ignore next */
-    []
-  ));
-  mostCommon = computed(() => this.textCounts()?.slice(0, 25) ?? [], ...ngDevMode ? [{ debugName: "mostCommon" }] : (
-    /* istanbul ignore next */
-    []
-  ));
-  leastCommon = computed(() => this.textCounts()?.slice(-25).reverse() ?? [], ...ngDevMode ? [{ debugName: "leastCommon" }] : (
-    /* istanbul ignore next */
-    []
-  ));
   config = computed(() => {
     const report = this.selectedGlobalReport();
     const mode = this.textMode();
     if (report === "linkText" && mode !== "userQuery")
       return TEXT_COUNTS[mode];
+    if (report === "orphaned")
+      return REPORTS[this.orphanMode()];
     return report ? REPORTS[report] : null;
   }, ...ngDevMode ? [{ debugName: "config" }] : (
     /* istanbul ignore next */
@@ -742,9 +857,7 @@ var GlobalLinkReportsComponent = class _GlobalLinkReportsComponent {
       return this.problemPages()?.filter((page) => page.status === report) ?? null;
     }
     if (report === "orphaned")
-      return this.orphanPages();
-    if (report === "iaOrphaned")
-      return this.iaOrphanPages();
+      return this.orphanMode() === "trueOrphaned" ? this.orphanPages() : this.iaOrphanPages();
     if (report === "linkText") {
       const mode = this.textMode();
       if (mode === "userQuery")
@@ -767,9 +880,9 @@ var GlobalLinkReportsComponent = class _GlobalLinkReportsComponent {
       this.loadError.set(false);
       const needsUnpublished = report === "unpublished" && !this.unpublishedPages();
       const needsProblems = (report === "notFound" || report === "redirected" || report === "unexpected") && !this.problemPages();
-      const needsOrphans = report === "orphaned" && !this.orphanPages();
-      const needsIaOrphans = report === "iaOrphaned" && !this.iaOrphanPages();
-      if (!needsUnpublished && !needsProblems && !needsOrphans && !needsIaOrphans)
+      const needsTrueOrphans = report === "orphaned" && this.orphanMode() === "trueOrphaned" && !this.orphanPages();
+      const needsIaOrphans = report === "orphaned" && this.orphanMode() === "iaOrphaned" && !this.iaOrphanPages();
+      if (!needsUnpublished && !needsProblems && !needsTrueOrphans && !needsIaOrphans)
         return;
       this.loading.set(true);
       try {
@@ -777,8 +890,8 @@ var GlobalLinkReportsComponent = class _GlobalLinkReportsComponent {
           this.unpublishedPages.set(yield this.linksService.getAllUnpublished());
         if (needsProblems)
           this.problemPages.set(yield this.linksService.getAllProblems());
-        if (needsOrphans)
-          this.orphanPages.set(yield this.linksService.getAllOrphans());
+        if (needsTrueOrphans)
+          this.orphanPages.set((yield this.linksService.getAllOrphans()).map((page) => __spreadProps(__spreadValues({}, page), { mainReferrerCount: 0 })));
         if (needsIaOrphans)
           this.iaOrphanPages.set(yield this.linksService.getAllIaOrphans());
       } catch (e) {
@@ -828,10 +941,15 @@ var GlobalLinkReportsComponent = class _GlobalLinkReportsComponent {
       }
     });
   }
+  /** Switches between true and IA orphans, loading the data on first use */
+  setOrphanMode(mode) {
+    this.orphanMode.set(mode);
+    void this.selectReport("orphaned");
+  }
   static \u0275fac = function GlobalLinkReportsComponent_Factory(__ngFactoryType__) {
     return new (__ngFactoryType__ || _GlobalLinkReportsComponent)();
   };
-  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalLinkReportsComponent, selectors: [["aida-global-link-reports"]], decls: 11, vars: 9, consts: [["header", ""], ["body", ""], [1, "mt-0"], ["for", "globalReports", 1, "mb-1", "font-semibold", "block"], ["id", "globalReports", "role", "radiogroup", 1, "flex", "flex-row", "gap-3", "my-1"], [1, "field-radiobutton", "flex", "flex-row", "align-items-center", "gap-2", "mt-2"], ["size", "large", 3, "ngModelChange", "inputId", "ngModel", "value"], [1, "cursor-pointer", "font-semibold", 3, "for"], [1, "pi", "pi-spinner", "pi-spin", "text-2xl", "text-primary", "mt-4"], ["icon", "pi pi-times-circle", "severity", "error"], ["icon", "pi pi-info-circle", "severity", "info"], ["for", "textOptions", 1, "mb-1", "font-semibold", "block"], ["id", "textOptions", "role", "radiogroup", 1, "flex", "flex-row", "gap-3", "my-1"], [1, "mt-3", "w-limited"], [1, "flex-1"], ["id", "linkTextQuery", "fluid", "", "pInputText", "", "type", "text", "variant", "outlined", 1, "secondary-outline", 3, "keydown.enter", "ngModelChange", "ngModel"], ["for", "linkTextQuery"], [1, "w-12rem", "flex-shrink-0"], ["fluid", "", "inputId", "linkTextMatch", "optionLabel", "label", "optionValue", "value", 3, "ngModelChange", "ngModel", "options"], ["for", "linkTextMatch"], [1, "flex-shrink-0"], ["icon", "pi pi-search", 1, "h-full", "white-space-nowrap", 3, "onClick", "disabled", "label", "loading"], ["icon", "pi pi-exclamation-triangle", "severity", "warn"], [1, "flex", "align-items-end", "gap-5", "mb-3"], [1, "my-0"], [1, "block", "w-12rem"], ["size", "small", "stripedRows", "", 3, "columns", "value"], ["fluid", "", "inputId", "linkTextLimit", "mode", "decimal", "showButtons", "", "variant", "outlined", 1, "secondary-outline", 3, "ngModelChange", "max", "min", "ngModel"], ["for", "linkTextLimit"], ["scope", "col", 1, "white-space-nowrap"], [1, "vertical-align-top"], [1, "max-w-30rem", "block", "break-all"], [1, "white-space-nowrap"], ["ref", "noopener noreferrer", "target", "_blank", 3, "href"], [1, "pi", "pi-minus", "text-color-secondary", "text-2xl"]], template: function GlobalLinkReportsComponent_Template(rf, ctx) {
+  static \u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _GlobalLinkReportsComponent, selectors: [["aida-global-link-reports"]], decls: 11, vars: 9, consts: [["header", ""], ["body", ""], [1, "mt-0"], ["for", "globalReports", 1, "mb-1", "font-semibold", "block"], ["id", "globalReports", "role", "radiogroup", 1, "flex", "flex-row", "gap-3", "my-1"], [1, "field-radiobutton", "flex", "flex-row", "align-items-center", "gap-2", "mt-2"], ["size", "large", 3, "ngModelChange", "inputId", "ngModel", "value"], [1, "cursor-pointer", "font-semibold", 3, "for"], [1, "pi", "pi-spinner", "pi-spin", "text-2xl", "text-primary", "mt-4"], ["icon", "pi pi-times-circle", "severity", "error"], ["icon", "pi pi-info-circle", "severity", "info"], ["for", "textOptions", 1, "mb-1", "font-semibold", "block"], ["id", "textOptions", "role", "radiogroup", 1, "flex", "flex-row", "gap-3", "my-1"], [1, "my-3", "w-limited"], [1, "flex-1"], ["id", "linkTextQuery", "fluid", "", "pInputText", "", "type", "text", "variant", "outlined", 1, "secondary-outline", 3, "keydown.enter", "ngModelChange", "ngModel"], ["for", "linkTextQuery"], [1, "w-12rem", "flex-shrink-0"], ["fluid", "", "inputId", "linkTextMatch", "optionLabel", "label", "optionValue", "value", 3, "ngModelChange", "ngModel", "options"], ["for", "linkTextMatch"], [1, "flex-shrink-0"], ["icon", "pi pi-search", 1, "h-full", "white-space-nowrap", 3, "onClick", "disabled", "label", "loading"], ["icon", "pi pi-exclamation-triangle", "severity", "warn"], ["for", "orphanOptions", 1, "mb-1", "font-semibold", "block"], ["id", "orphanOptions", "role", "radiogroup", 1, "flex", "flex-row", "gap-3", "my-1"], [1, "flex", "align-items-end", "gap-5", "mb-3"], [1, "my-0"], [1, "block", "w-12rem"], ["size", "small", "stripedRows", "", 1, "w-limited", 3, "columns", "value"], ["fluid", "", "inputId", "linkTextLimit", "mode", "decimal", "showButtons", "", "variant", "outlined", 1, "secondary-outline", 3, "ngModelChange", "max", "min", "ngModel"], ["for", "linkTextLimit"], ["scope", "col", 1, "white-space-nowrap", 3, "border-left-1", "text-center"], ["scope", "col", 1, "white-space-nowrap"], [1, "vertical-align-top", 3, "border-left-1"], [1, "vertical-align-top"], [1, "break-all"], [1, "flex", "justify-content-center", "white-space-nowrap"], ["rel", "noopener noreferrer", "target", "_blank", 3, "href"], [1, "pi", "pi-minus", "text-gray-400", "text-2xl"], [1, "w-4rem", "text-right", "tabular-nums"], [1, "flex", "justify-content-center"]], template: function GlobalLinkReportsComponent_Template(rf, ctx) {
     if (rf & 1) {
       \u0275\u0275elementStart(0, "div")(1, "h2", 2);
       \u0275\u0275text(2);
@@ -844,7 +962,7 @@ var GlobalLinkReportsComponent = class _GlobalLinkReportsComponent {
       \u0275\u0275elementStart(7, "div", 4);
       \u0275\u0275repeaterCreate(8, GlobalLinkReportsComponent_For_9_Template, 5, 9, "div", 5, _forTrack0);
       \u0275\u0275elementEnd();
-      \u0275\u0275conditionalCreate(10, GlobalLinkReportsComponent_Conditional_10_Template, 5, 2);
+      \u0275\u0275conditionalCreate(10, GlobalLinkReportsComponent_Conditional_10_Template, 6, 3);
       \u0275\u0275elementEnd();
     }
     if (rf & 2) {
@@ -872,19 +990,20 @@ var GlobalLinkReportsComponent = class _GlobalLinkReportsComponent {
     InputGroupAddon,
     InputGroupModule,
     InputGroup,
+    InputNumberModule,
+    InputNumber,
     InputTextModule,
     InputText,
     MessageModule,
     Message,
     RadioButtonModule,
     RadioButton,
-    InputNumberModule,
-    InputNumber,
     SelectModule,
     Select,
     TableModule,
     Table,
     DatePipe,
+    DecimalPipe,
     TranslatePipe
   ], encapsulation: 2, changeDetection: 0 });
 };
@@ -893,20 +1012,18 @@ var GlobalLinkReportsComponent = class _GlobalLinkReportsComponent {
     type: Component,
     args: [{ selector: "aida-global-link-reports", imports: [
       DatePipe,
+      DecimalPipe,
       FormsModule,
       TranslatePipe,
       ButtonModule,
       IftaLabelModule,
       InputGroupAddonModule,
       InputGroupModule,
+      InputNumberModule,
       InputTextModule,
       MessageModule,
-      MessageModule,
       RadioButtonModule,
-      RadioButtonModule,
-      InputNumberModule,
       SelectModule,
-      TableModule,
       TableModule
     ], changeDetection: ChangeDetectionStrategy.OnPush, template: `<div [class]="styleCardService.cardStyles()">
   <h2 class="mt-0">{{ 'linkReports.global._title' | translate }}</h2>
@@ -920,6 +1037,7 @@ var GlobalLinkReportsComponent = class _GlobalLinkReportsComponent {
     }
   </div>
   @if (selectedGlobalReport(); as report) {
+    <!-- Link text subreports-->
     @if (report === 'linkText') {
       <label class="mb-1 font-semibold block" for="textOptions">{{ 'linkReports.textOptions' | translate }}</label>
       <div id="textOptions" class="flex flex-row gap-3 my-1" role="radiogroup">
@@ -931,7 +1049,7 @@ var GlobalLinkReportsComponent = class _GlobalLinkReportsComponent {
         }
       </div>
       @if (textMode() === 'userQuery') {
-        <p-input-group class="mt-3 w-limited">
+        <p-input-group class="my-3 w-limited">
           <p-iftalabel class="flex-1">
             <input
               id="linkTextQuery"
@@ -966,6 +1084,18 @@ var GlobalLinkReportsComponent = class _GlobalLinkReportsComponent {
         }
       }
     }
+    <!-- Orphan subreports-->
+    @if (report === 'orphaned') {
+      <label class="mb-1 font-semibold block" for="orphanOptions">{{ 'linkReports.orphanOptions' | translate }}</label>
+      <div id="orphanOptions" class="flex flex-row gap-3 my-1" role="radiogroup">
+        @for (option of orphanOptions; track option.value; let i = $index) {
+          <div class="field-radiobutton flex flex-row align-items-center gap-2 mt-2">
+            <p-radiobutton [inputId]="'orphanMode_' + i" [ngModel]="orphanMode()" [value]="option.value" (ngModelChange)="setOrphanMode($event)" size="large" />
+            <label [for]="'orphanMode_' + i" class="cursor-pointer font-semibold">{{ option.label }}</label>
+          </div>
+        }
+      </div>
+    }
 
     @if (loading()) {
       <i class="pi pi-spinner pi-spin text-2xl text-primary mt-4"></i>
@@ -995,38 +1125,59 @@ var GlobalLinkReportsComponent = class _GlobalLinkReportsComponent {
           </p-iftalabel>
         }
       </div>
-      <p-table [columns]="config()?.columns ?? []" [value]="rows()!" size="small" stripedRows>
+      <p-table [columns]="config()?.columns ?? []" [value]="rows()!" class="w-limited" size="small" stripedRows>
         <ng-template #header let-columns>
           <tr>
             @for (col of columns; track col.field) {
-              <th class="white-space-nowrap" scope="col">{{ col.header | translate }}</th>
+              <th [class.border-left-1]="!$first" [class.text-center]="col.type === 'number' || col.type === 'date' || col.type === 'status'" class="white-space-nowrap" scope="col">
+                {{ col.header | translate }}
+              </th>
             }
           </tr>
         </ng-template>
         <ng-template #body let-columns="columns" let-row>
           <tr>
             @for (col of columns; track col.field) {
-              <td class="vertical-align-top">
+              <td [class.border-left-1]="!$first" class="vertical-align-top">
                 @switch (col.type) {
                   @case ('url') {
-                    <div class="max-w-30rem block break-all">
+                    <div class="break-all">
                       @if (row[col.field]; as url) {
-                        <a [href]="generateUrl(url)" ref="noopener noreferrer" target="_blank">{{ url }}</a>
+                        <a [href]="generateUrl(url)" rel="noopener noreferrer" target="_blank">{{ url }}</a>
                       } @else {
-                        <i class="pi pi-minus text-color-secondary text-2xl"></i>
+                        <i class="pi pi-minus text-gray-400 text-2xl"></i>
+                      }
+                    </div>
+                  }
+                  @case ('number') {
+                    <div class="flex justify-content-center white-space-nowrap">
+                      @if (row[col.field] === -1) {
+                        <i class="pi pi-minus text-gray-400 text-2xl"></i>
+                      } @else {
+                        <span class="w-4rem text-right tabular-nums">
+                          {{ row[col.field] | number: '1.0-0' : projectCache.numberLocale() }}
+                        </span>
                       }
                     </div>
                   }
                   @case ('date') {
-                    <span class="white-space-nowrap">{{ row[col.field] | date: 'yyyy-MM-dd' }}</span>
+                    <div class="flex justify-content-center white-space-nowrap">
+                      {{ row[col.field] | date: 'yyyy-MM-dd' }}
+                    </div>
                   }
                   @case ('status') {
-                    {{ 'linkReports.status.' + row[col.field] | translate }}
+                    <div class="flex justify-content-center white-space-nowrap">
+                      {{ 'linkReports.status.' + row[col.field] | translate }}
+                    </div>
                   }
                   @default {
-                    <span class="max-w-30rem block break-all">
-                      {{ row[col.field] ?? '\u2013' }}
-                    </span>
+                    <div class="break-all">
+                      @if (row[col.field]; as text) {
+                        {{ text }}
+                      } @else {
+                        <div class="flex justify-content-center"><i class="pi pi-minus text-gray-400 text-2xl"></i></div>
+                      }
+                    </div>
                   }
                 }
               </td>
@@ -3482,4 +3633,4 @@ var LinkReportsComponent = class _LinkReportsComponent {
 export {
   LinkReportsComponent
 };
-//# sourceMappingURL=chunk-PDMEN5GI.js.map
+//# sourceMappingURL=chunk-VDPGA3NI.js.map

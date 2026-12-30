@@ -8389,19 +8389,19 @@ var routes = [
       },
       {
         path: "edit-pages",
-        loadComponent: () => import("./chunk-N2B45FBL.js").then((m) => m.CompareComponent),
+        loadComponent: () => import("./chunk-HYF5VQ57.js").then((m) => m.CompareComponent),
         title: "editPages._title",
         data: { mode: "ai" }
       },
       {
         path: "compare-pages",
-        loadComponent: () => import("./chunk-N2B45FBL.js").then((m) => m.CompareComponent),
+        loadComponent: () => import("./chunk-HYF5VQ57.js").then((m) => m.CompareComponent),
         title: "compare._title",
         data: { mode: "compare" }
       },
       {
         path: "compare-languages",
-        loadComponent: () => import("./chunk-XKSANE2B.js").then((m) => m.CompareLanguagesComponent),
+        loadComponent: () => import("./chunk-AKTGNUSX.js").then((m) => m.CompareLanguagesComponent),
         title: "languages._title"
       }
     ]
@@ -8480,7 +8480,7 @@ var routes = [
       },
       {
         path: "link-reports",
-        loadComponent: () => import("./chunk-PDMEN5GI.js").then((m) => m.LinkReportsComponent),
+        loadComponent: () => import("./chunk-VDPGA3NI.js").then((m) => m.LinkReportsComponent),
         title: "linkReports._title"
       }
     ]
@@ -8576,4 +8576,4 @@ var appConfig = {
 
 // src/main.ts
 bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));
-//# sourceMappingURL=main-NR5KOGEY.js.map
+//# sourceMappingURL=main-DGPCHKV5.js.map

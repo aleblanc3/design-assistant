@@ -20467,6 +20467,12 @@ main.container {
   width: calc(100vw - var(--mobile-nav-width) - 3rem);
   max-width: calc(100vw - var(--mobile-nav-width) - 3rem);
 }
+.break-anywhere {
+  overflow-wrap: anywhere;
+}
+.break-all {
+  word-break: break-all;
+}
 .surface-ground {
   background-color: var(--surface-ground) !important;
 }
@@ -21776,4 +21782,4 @@ p:has(+ h1) {
 }
 
 /* angular:styles/global:styles */
-/*# sourceMappingURL=styles-FQ7ITMXR.css.map */
+/*# sourceMappingURL=styles-OAM3GJDG.css.map */
